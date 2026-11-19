@@ -1,0 +1,65 @@
+================================================================================
+                    F.R.I.D.A.Y. - PROJECT PROGRESS & ROADMAP TRACKER
+================================================================================
+Last Updated: 2026-11-18 (Session Concluded & Saved)
+Overall Progress: ~55% Complete
+
+Next Session Entry Point:
+- Port the locked 3D Particle Cloud Combustion into modular React components
+- Begin Protocol Backend Engine (H.E.L.E.N. & V.I.S.I.O.N.) in friday-core
+
+--------------------------------------------------------------------------------
+1. TARGET TESTBED (playground/sample-app)               [STATUS: 100% COMPLETE]
+--------------------------------------------------------------------------------
+[X] Create mock repository directory
+[X] Implement calculator functions with clean modular exports
+[X] Create unit test suite with 6/6 tests passing (node:test)
+[X] Initialize local git repository & main branch
+[X] Connect and push baseline commit to remote GitHub repository
+
+--------------------------------------------------------------------------------
+2. DESKTOP CLIENT UI (friday-desktop)                   [STATUS: 98% COMPLETE]
+--------------------------------------------------------------------------------
+[X] Scaffold Tauri v2 + TypeScript application
+[X] Fix Windows MinGW linker issue (Cargo.toml staticlib)
+[X] Establish Tauri IPC communication bridge
+[X] Dark-mode styling with named CSS colors & clean enterprise theme
+[X] Google Material Symbols integration
+[X] Option A: Holographic AI Wireframe Neural Entity avatars (H.E.L.E.N., V.I.S.I.O.N., F.O.R.G.E., A.E.G.I.S.)
+[X] Dynamic power state management (frozen when dormant, glowing & spinning when connected)
+[X] Topbar Power Grid toggle button for instant visualization
+[X] Multi-project switcher & "Add Project" modal
+[X] Settings modal with freeform model naming & token auto-detection
+[X] Clean-slate launch state (no hardcoded preloaded projects/diffs)
+[X] Guard "Simulate Incident" button to require an active connected project
+[X] Full multi-tab navigation switching (Overview, Incidents, Protocols, PRs)
+[X] Advanced live Protocols operational telemetry grid & health probe runner
+[X] 3D Single-Entity Particle Cloud Combustion Playground (Three.js WebGL)
+    - Locked Golden Parameters:
+      * Particle Size: 0.25
+      * Intensity / Glow: 1.50
+      * Burst Radius: 0.90
+      * Orbit Speed: 0.0070
+[ ] Port 3D Combustion Cloud component into React desktop client
+[ ] Real-time WebSocket/IPC listener for live backend engine events
+
+--------------------------------------------------------------------------------
+3. PROTOCOL BACKEND ENGINE (friday-core / Rust IPC)     [STATUS: 15% COMPLETE]
+--------------------------------------------------------------------------------
+[X] Architectural proposal and 4-protocol lifecycle design
+[ ] Protocol H.E.L.E.N.: Ingest Sentry webhook JSON, extract stack trace & file
+[ ] Protocol V.I.S.I.O.N.: Codebase AST symbol parsing & local file localization
+[ ] Protocol F.O.R.G.E.: Model prompt construction & minimal code diff generator
+[ ] Protocol A.E.G.I.S.: Test sandbox runner (child_process npm test/pytest)
+[ ] Protocol A.E.G.I.S.: Git fix branch creation, commit, and GitHub PR dispatch
+[ ] Cyclic self-healing loop: Feedback failed test logs back to F.O.R.G.E. to retry
+
+--------------------------------------------------------------------------------
+4. MODEL GATEWAY & FRONTIER INTEGRATION                 [STATUS: 20% COMPLETE]
+--------------------------------------------------------------------------------
+[X] Dual-Tier architecture design (Fast Triage vs Frontier Reasoner)
+[X] Token-driven auto-detection schema (Gemini, Claude, OpenAI, Ollama)
+[ ] Universal model connector implementation (LiteLLM or direct fetch calls)
+[ ] Local Ollama fallback integration for zero-cost offline development
+[ ] Secure local storage of API keys / PAT credentials
+================================================================================

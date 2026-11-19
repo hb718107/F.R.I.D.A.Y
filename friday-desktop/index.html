@@ -1,0 +1,527 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="stylesheet" href="/src/styles.css" />
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>F.R.I.D.A.Y. - Self-Healing Codebase Hub</title>
+    <script type="module" src="/src/main.ts" defer></script>
+  </head>
+
+  <body>
+    <div id="app">
+      <!-- Top Navigation Bar -->
+      <header class="topbar">
+        <div class="brand">
+          <span class="brand-badge">F.R.I.D.A.Y.</span>
+          <span class="brand-title">Codebase Self-Healing Hub</span>
+        </div>
+
+        <div class="topbar-center">
+          <div class="project-selector" id="project-selector-btn">
+            <span class="material-symbols-outlined icon">folder_open</span>
+            <span class="project-name" id="current-project-name">No Project Connected</span>
+            <span class="project-branch" id="current-project-branch">detached</span>
+            <span class="material-symbols-outlined icon-sm">expand_more</span>
+          </div>
+        </div>
+
+        <div class="topbar-actions">
+          <button class="btn btn-ghost" id="btn-toggle-power" style="color: var(--accent-cyan); border-color: rgba(0, 206, 209, 0.4);">
+            <span class="material-symbols-outlined icon-sm">power_settings_new</span>
+            Power Grid: Off
+          </button>
+          <button class="btn btn-trigger" id="btn-simulate-crash">
+            <span class="material-symbols-outlined icon-sm">bolt</span>
+            Simulate Incident
+          </button>
+          <button class="btn btn-ghost" id="btn-open-settings">
+            <span class="material-symbols-outlined icon-sm">settings</span>
+            Settings
+          </button>
+        </div>
+      </header>
+
+      <!-- Main 3-Column Layout -->
+      <div class="main-layout">
+        <!-- Left Sidebar Navigation -->
+        <aside class="sidebar">
+          <div>
+            <div class="nav-section-title">Navigation</div>
+            <ul class="nav-list">
+              <li class="nav-item active" data-tab="overview">
+                <span class="material-symbols-outlined icon">dashboard</span>
+                Overview
+              </li>
+              <li class="nav-item" data-tab="incidents">
+                <span class="material-symbols-outlined icon">warning</span>
+                Incidents
+              </li>
+              <li class="nav-item" data-tab="protocols">
+                <span class="material-symbols-outlined icon">published_with_changes</span>
+                Protocols
+              </li>
+              <li class="nav-item" data-tab="pull-requests">
+                <span class="material-symbols-outlined icon">merge</span>
+                Pull Requests
+              </li>
+            </ul>
+          </div>
+
+          <div>
+            <div class="nav-section-title">Connected Projects</div>
+            <ul class="nav-list" id="projects-list">
+              <!-- Dynamically populated or empty prompt -->
+            </ul>
+            <button class="btn btn-ghost" id="btn-add-project" style="width: 100%; margin-top: 8px; justify-content: center;">
+              <span class="material-symbols-outlined icon-sm">add</span>
+              Add Project
+            </button>
+          </div>
+        </aside>
+
+        <!-- Center Stage Content (Tabbed) -->
+        <main class="center-content">
+          <!-- TAB 1: OVERVIEW -->
+          <div class="tab-pane active" id="pane-overview">
+            <!-- Protocols Pipeline Status -->
+            <div class="pipeline-card">
+              <div class="pipeline-header">
+                <span class="pipeline-title">Active Remediation Pipeline</span>
+                <span id="pipeline-overall-status" style="font-size: 12px; color: var(--text-muted);">Status: Standby</span>
+              </div>
+              
+              <div class="pipeline-grid">
+                <!-- Protocol 1: H.E.L.E.N. -->
+                <div class="protocol-box idle" id="protocol-helen">
+                  <div class="protocol-reactor-container">
+                    <div class="reactor-orb orb-cyan">
+                      <div class="reactor-outer-ring"></div>
+                      <div class="reactor-inner-ring"></div>
+                      <div class="reactor-core">
+                        <span class="reactor-label" id="reactor-label-helen">STANDBY</span>
+                      </div>
+                    </div>
+                  </div>
+                  <div class="protocol-info">
+                    <div class="protocol-top">
+                      <span class="protocol-name">H.E.L.E.N.</span>
+                      <span class="protocol-status-badge badge-idle" id="badge-helen">Standby</span>
+                    </div>
+                    <span class="protocol-desc">Intake & Triage</span>
+                    <span class="protocol-detail" id="detail-helen">Awaiting incident...</span>
+                  </div>
+                </div>
+
+                <!-- Protocol 2: V.I.S.I.O.N. -->
+                <div class="protocol-box idle" id="protocol-vision">
+                  <div class="protocol-reactor-container">
+                    <div class="reactor-orb orb-blue">
+                      <div class="reactor-outer-ring"></div>
+                      <div class="reactor-inner-ring"></div>
+                      <div class="reactor-core">
+                        <span class="reactor-label" id="reactor-label-vision">STANDBY</span>
+                      </div>
+                    </div>
+                  </div>
+                  <div class="protocol-info">
+                    <div class="protocol-top">
+                      <span class="protocol-name">V.I.S.I.O.N.</span>
+                      <span class="protocol-status-badge badge-idle" id="badge-vision">Standby</span>
+                    </div>
+                    <span class="protocol-desc">Root Cause Localization</span>
+                    <span class="protocol-detail" id="detail-vision">AST indexer idle</span>
+                  </div>
+                </div>
+
+                <!-- Protocol 3: F.O.R.G.E. -->
+                <div class="protocol-box idle" id="protocol-forge">
+                  <div class="protocol-reactor-container">
+                    <div class="reactor-orb orb-amber">
+                      <div class="reactor-outer-ring"></div>
+                      <div class="reactor-inner-ring"></div>
+                      <div class="reactor-core">
+                        <span class="reactor-label" id="reactor-label-forge">STANDBY</span>
+                      </div>
+                    </div>
+                  </div>
+                  <div class="protocol-info">
+                    <div class="protocol-top">
+                      <span class="protocol-name">F.O.R.G.E.</span>
+                      <span class="protocol-status-badge badge-idle" id="badge-forge">Standby</span>
+                    </div>
+                    <span class="protocol-desc">Patch Fabrication</span>
+                    <span class="protocol-detail" id="detail-forge">Generator awaiting context</span>
+                  </div>
+                </div>
+
+                <!-- Protocol 4: A.E.G.I.S. -->
+                <div class="protocol-box idle" id="protocol-aegis">
+                  <div class="protocol-reactor-container">
+                    <div class="reactor-orb orb-emerald">
+                      <div class="reactor-outer-ring"></div>
+                      <div class="reactor-inner-ring"></div>
+                      <div class="reactor-core">
+                        <span class="reactor-label" id="reactor-label-aegis">STANDBY</span>
+                      </div>
+                    </div>
+                  </div>
+                  <div class="protocol-info">
+                    <div class="protocol-top">
+                      <span class="protocol-name">A.E.G.I.S.</span>
+                      <span class="protocol-status-badge badge-idle" id="badge-aegis">Standby</span>
+                    </div>
+                    <span class="protocol-desc">Verification & PR Dispatch</span>
+                    <span class="protocol-detail" id="detail-aegis">Sandbox runner ready</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Code Diff Inspector -->
+            <div class="diff-card">
+              <div class="diff-header">
+                <div style="display: flex; align-items: center; gap: 8px;">
+                  <span class="material-symbols-outlined icon-sm">difference</span>
+                  <span class="diff-file-path" id="diff-filename">Code Diff Inspector</span>
+                </div>
+                <div class="diff-stats" id="diff-stats-container" style="display: none;">
+                  <span class="stat-add" id="stat-add">+0</span>
+                  <span class="stat-del" id="stat-del">-0</span>
+                </div>
+              </div>
+              <div class="diff-body" id="diff-body">
+                <div class="empty-state-view" id="diff-empty-state">
+                  <span class="material-symbols-outlined" style="font-size: 40px; color: var(--text-muted);">code</span>
+                  <p>No active remediation patch.</p>
+                  <span style="font-size: 11px; color: var(--text-muted);">Click "Simulate Incident" after connecting a project to view diff inspections.</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- TAB 2: INCIDENTS -->
+          <div class="tab-pane" id="pane-incidents">
+            <div class="pipeline-card" style="height: 100%;">
+              <div class="pipeline-header">
+                <span class="pipeline-title">Crash Telemetry & Incident Log</span>
+                <span style="font-size: 11px; color: var(--text-muted);">Real-time Sentry / App Payload Ingestion</span>
+              </div>
+              <div class="table-container" id="incidents-table-container">
+                <div class="empty-state-view">
+                  <span class="material-symbols-outlined" style="font-size: 36px; color: var(--text-muted);">crisis_alert</span>
+                  <p>No active incidents recorded.</p>
+                  <span style="font-size: 11px; color: var(--text-muted);">All connected systems reporting green.</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- TAB 3: PROTOCOLS -->
+          <div class="tab-pane" id="pane-protocols">
+            <div class="pipeline-card" style="height: 100%; display: flex; flex-direction: column; gap: 16px;">
+              <div class="pipeline-header">
+                <div>
+                  <span class="pipeline-title">Protocol Operational Matrix & Live Telemetry</span>
+                  <p style="font-size: 11px; color: var(--text-muted); margin-top: 2px;">Real-time inspection of active protocol nodes, assigned model tiers, and latency metrics.</p>
+                </div>
+                <div style="display: flex; gap: 10px; align-items: center;">
+                  <span class="protocol-status-badge badge-completed">All Nodes Operational</span>
+                  <button class="btn btn-ghost" id="btn-ping-all-protocols" style="padding: 4px 10px; font-size: 11px;">
+                    <span class="material-symbols-outlined icon-sm">sync</span> Run Health Probe
+                  </button>
+                </div>
+              </div>
+
+              <!-- 4 Advanced Protocol Telemetry Cards -->
+              <div class="protocols-detailed-grid">
+                <!-- CARD 1: H.E.L.E.N. -->
+                <div class="protocol-detail-card border-cyan">
+                  <div class="protocol-detail-header">
+                    <div class="reactor-orb orb-cyan" style="width: 54px; height: 54px;">
+                      <div class="reactor-outer-ring" style="width: 50px; height: 50px;"></div>
+                      <div class="reactor-inner-ring" style="width: 38px; height: 38px;"></div>
+                      <div class="reactor-core" style="width: 28px; height: 28px;">
+                        <span class="material-symbols-outlined" style="font-size: 14px; color: var(--accent-cyan);">hub</span>
+                      </div>
+                    </div>
+                    <div style="flex: 1;">
+                      <div style="display: flex; justify-content: space-between; align-items: center;">
+                        <span class="protocol-detail-name">Protocol H.E.L.E.N.</span>
+                        <span class="protocol-pill pill-cyan">Tier 1: Fast Triage</span>
+                      </div>
+                      <span class="protocol-subtext">Ingestion, Alert Filtering & Deduplication</span>
+                    </div>
+                  </div>
+
+                  <div class="protocol-metrics-row">
+                    <div class="metric-box">
+                      <span class="metric-label">Avg. Ingestion Latency</span>
+                      <span class="metric-value">142 ms</span>
+                    </div>
+                    <div class="metric-box">
+                      <span class="metric-label">Fingerprint Accuracy</span>
+                      <span class="metric-value">99.8%</span>
+                    </div>
+                    <div class="metric-box">
+                      <span class="metric-label">Storm Throttler</span>
+                      <span class="metric-value" style="color: var(--accent-emerald);">Active (1/24h)</span>
+                    </div>
+                  </div>
+
+                  <div class="protocol-pipeline-step">
+                    <span class="step-label">Execution Pathway:</span>
+                    <span class="step-badge">Webhook JSON</span> → <span class="step-badge">Sentry Frame Parser</span> → <span class="step-badge">Deduplication Hash</span>
+                  </div>
+                </div>
+
+                <!-- CARD 2: V.I.S.I.O.N. -->
+                <div class="protocol-detail-card border-blue">
+                  <div class="protocol-detail-header">
+                    <div class="reactor-orb orb-blue" style="width: 54px; height: 54px;">
+                      <div class="reactor-outer-ring" style="width: 50px; height: 50px;"></div>
+                      <div class="reactor-inner-ring" style="width: 38px; height: 38px;"></div>
+                      <div class="reactor-core" style="width: 28px; height: 28px;">
+                        <span class="material-symbols-outlined" style="font-size: 14px; color: dodgerblue;">manage_search</span>
+                      </div>
+                    </div>
+                    <div style="flex: 1;">
+                      <div style="display: flex; justify-content: space-between; align-items: center;">
+                        <span class="protocol-detail-name">Protocol V.I.S.I.O.N.</span>
+                        <span class="protocol-pill pill-blue">Tier 1: AST Indexer</span>
+                      </div>
+                      <span class="protocol-subtext">Codebase Graph & Root Cause Localization</span>
+                    </div>
+                  </div>
+
+                  <div class="protocol-metrics-row">
+                    <div class="metric-box">
+                      <span class="metric-label">AST Parse Speed</span>
+                      <span class="metric-value">84 ms</span>
+                    </div>
+                    <div class="metric-box">
+                      <span class="metric-label">Symbol Resolution</span>
+                      <span class="metric-value">Tree-sitter</span>
+                    </div>
+                    <div class="metric-box">
+                      <span class="metric-label">Git Blame Context</span>
+                      <span class="metric-value" style="color: var(--accent-emerald);">Online</span>
+                    </div>
+                  </div>
+
+                  <div class="protocol-pipeline-step">
+                    <span class="step-label">Execution Pathway:</span>
+                    <span class="step-badge">Stack Trace</span> → <span class="step-badge">Symbol Graph</span> → <span class="step-badge">Target Function Scope</span>
+                  </div>
+                </div>
+
+                <!-- CARD 3: F.O.R.G.E. -->
+                <div class="protocol-detail-card border-amber">
+                  <div class="protocol-detail-header">
+                    <div class="reactor-orb orb-amber" style="width: 54px; height: 54px;">
+                      <div class="reactor-outer-ring" style="width: 50px; height: 50px;"></div>
+                      <div class="reactor-inner-ring" style="width: 38px; height: 38px;"></div>
+                      <div class="reactor-core" style="width: 28px; height: 28px;">
+                        <span class="material-symbols-outlined" style="font-size: 14px; color: goldenrod;">precision_manufacturing</span>
+                      </div>
+                    </div>
+                    <div style="flex: 1;">
+                      <div style="display: flex; justify-content: space-between; align-items: center;">
+                        <span class="protocol-detail-name">Protocol F.O.R.G.E.</span>
+                        <span class="protocol-pill pill-amber">Tier 2: Frontier Reasoner</span>
+                      </div>
+                      <span class="protocol-subtext">High-Reasoning Code Patch Fabrication</span>
+                    </div>
+                  </div>
+
+                  <div class="protocol-metrics-row">
+                    <div class="metric-box">
+                      <span class="metric-label">Synthesis Reasoning</span>
+                      <span class="metric-value">Frontier (Sonnet/o3)</span>
+                    </div>
+                    <div class="metric-box">
+                      <span class="metric-label">Diff Granularity</span>
+                      <span class="metric-value">Minimal (Hunk AST)</span>
+                    </div>
+                    <div class="metric-box">
+                      <span class="metric-label">Auto-Retry Buffer</span>
+                      <span class="metric-value" style="color: var(--accent-emerald);">3 Cyclic Passes</span>
+                    </div>
+                  </div>
+
+                  <div class="protocol-pipeline-step">
+                    <span class="step-label">Execution Pathway:</span>
+                    <span class="step-badge">Context Hunk</span> → <span class="step-badge">Frontier Prompt</span> → <span class="step-badge">Unified Diff Patch</span>
+                  </div>
+                </div>
+
+                <!-- CARD 4: A.E.G.I.S. -->
+                <div class="protocol-detail-card border-emerald">
+                  <div class="protocol-detail-header">
+                    <div class="reactor-orb orb-emerald" style="width: 54px; height: 54px;">
+                      <div class="reactor-outer-ring" style="width: 50px; height: 50px;"></div>
+                      <div class="reactor-inner-ring" style="width: 38px; height: 38px;"></div>
+                      <div class="reactor-core" style="width: 28px; height: 28px;">
+                        <span class="material-symbols-outlined" style="font-size: 14px; color: mediumseagreen;">verified_user</span>
+                      </div>
+                    </div>
+                    <div style="flex: 1;">
+                      <div style="display: flex; justify-content: space-between; align-items: center;">
+                        <span class="protocol-detail-name">Protocol A.E.G.I.S.</span>
+                        <span class="protocol-pill pill-emerald">Sandbox & Dispatch</span>
+                      </div>
+                      <span class="protocol-subtext">Defensive Verification & GitHub PR Dispatch</span>
+                    </div>
+                  </div>
+
+                  <div class="protocol-metrics-row">
+                    <div class="metric-box">
+                      <span class="metric-label">Sandbox Engine</span>
+                      <span class="metric-value">Local ChildProcess</span>
+                    </div>
+                    <div class="metric-box">
+                      <span class="metric-label">Test Enforcement</span>
+                      <span class="metric-value">Zero Regressions</span>
+                    </div>
+                    <div class="metric-box">
+                      <span class="metric-label">Dispatch Target</span>
+                      <span class="metric-value" style="color: var(--accent-emerald);">GitHub / Git Branch</span>
+                    </div>
+                  </div>
+
+                  <div class="protocol-pipeline-step">
+                    <span class="step-label">Execution Pathway:</span>
+                    <span class="step-badge">Test Sandbox</span> → <span class="step-badge">Lint Checks</span> → <span class="step-badge">Branch Commit & PR</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- TAB 4: PULL REQUESTS -->
+          <div class="tab-pane" id="pane-pull-requests">
+            <div class="pipeline-card" style="height: 100%;">
+              <div class="pipeline-header">
+                <span class="pipeline-title">Dispatched Pull Requests Ledger</span>
+                <span id="full-pr-count" style="font-size: 11px; color: var(--accent-cyan);">0 Total</span>
+              </div>
+              <div class="table-container" id="full-pr-table-container">
+                <div class="empty-state-view">
+                  <span class="material-symbols-outlined" style="font-size: 36px; color: var(--text-muted);">merge</span>
+                  <p>No pull requests dispatched.</p>
+                  <span style="font-size: 11px; color: var(--text-muted);">Completed repairs will appear here with branch names and status.</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </main>
+
+        <!-- Right Sidebar (Terminal & PR Log) -->
+        <aside class="right-sidebar">
+          <!-- Terminal Sandbox Logs -->
+          <div class="panel-section" style="border-bottom: 1px solid var(--border-color);">
+            <div class="panel-header">
+              <div style="display: flex; align-items: center; gap: 6px;">
+                <span class="material-symbols-outlined icon-sm">terminal</span>
+                <span>Sandbox Test Runner</span>
+              </div>
+              <span id="test-status-indicator" style="color: var(--accent-emerald);">IDLE</span>
+            </div>
+            <div class="terminal-logs" id="terminal-logs">
+              <div class="log-entry log-info">[System] F.R.I.D.A.Y. Hub initialized.</div>
+              <div class="log-entry">[Environment] Ready to monitor incidents.</div>
+            </div>
+          </div>
+
+          <!-- Pull Requests Tracker -->
+          <div class="panel-section">
+            <div class="panel-header">
+              <div style="display: flex; align-items: center; gap: 6px;">
+                <span class="material-symbols-outlined icon-sm">alt_route</span>
+                <span>Generated Pull Requests</span>
+              </div>
+              <span id="pr-count" style="font-size: 11px; color: var(--accent-cyan);">0 active</span>
+            </div>
+            <div class="pr-list" id="pr-list">
+              <div class="empty-state-view" id="pr-empty-state">
+                <span class="material-symbols-outlined" style="font-size: 28px; color: var(--text-muted);">checklist</span>
+                <p style="font-size: 11px; color: var(--text-muted);">No pull requests opened yet</p>
+              </div>
+            </div>
+          </div>
+        </aside>
+      </div>
+
+      <!-- Add Project Modal -->
+      <div class="modal-overlay" id="modal-add-project">
+        <div class="modal-box">
+          <div class="modal-header">
+            <h3>Connect Codebase Project</h3>
+            <button class="btn btn-ghost" id="btn-close-add-project" style="padding: 2px 8px;">✕</button>
+          </div>
+          <div class="modal-body">
+            <div class="form-group">
+              <label>Project Name</label>
+              <input type="text" class="form-control" id="input-project-name" placeholder="e.g. sample-app" />
+            </div>
+            <div class="form-group">
+              <label>Local Repository Path</label>
+              <input type="text" class="form-control" id="input-project-path" placeholder="e.g. D:\Projects\my-app" />
+            </div>
+            <div class="form-group">
+              <label>GitHub Repository URL</label>
+              <input type="text" class="form-control" id="input-project-repo" placeholder="https://github.com/username/repo" />
+            </div>
+          </div>
+          <div class="modal-footer">
+            <button class="btn btn-ghost" id="btn-cancel-add-project">Cancel</button>
+            <button class="btn btn-primary" id="btn-save-project">Connect Project</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Settings / Model Configuration Modal -->
+      <div class="modal-overlay" id="modal-settings">
+        <div class="modal-box" style="width: 520px;">
+          <div class="modal-header">
+            <h3>Model Configuration & Settings</h3>
+            <button class="btn btn-ghost" id="btn-close-settings" style="padding: 2px 8px;">✕</button>
+          </div>
+          <div class="modal-body">
+            <div class="form-group">
+              <label>GitHub Personal Access Token (PAT)</label>
+              <input type="password" class="form-control" id="input-github-pat" placeholder="ghp_xxxxxxxxxxxxxxxxxxxx" />
+            </div>
+
+            <hr style="border: 0; border-top: 1px solid var(--border-color); margin: 4px 0;" />
+
+            <div class="form-group">
+              <label>Tier 1 Model Name (H.E.L.E.N. & V.I.S.I.O.N. - Fast Triage)</label>
+              <input type="text" class="form-control" id="input-tier1-model" placeholder="Enter model name or leave blank to auto-detect" />
+            </div>
+            <div class="form-group">
+              <label>Tier 1 API Key / Endpoint URL</label>
+              <input type="password" class="form-control" id="input-tier1-key" placeholder="Enter API Key or http://localhost:11434" />
+            </div>
+
+            <hr style="border: 0; border-top: 1px solid var(--border-color); margin: 4px 0;" />
+
+            <div class="form-group">
+              <label>Tier 2 Model Name (F.O.R.G.E. & A.E.G.I.S. - Frontier Reasoning)</label>
+              <input type="text" class="form-control" id="input-tier2-model" placeholder="Enter model name or leave blank to auto-detect" />
+            </div>
+            <div class="form-group">
+              <label>Tier 2 API Key / Endpoint URL</label>
+              <input type="password" class="form-control" id="input-tier2-key" placeholder="Enter API Key or custom endpoint" />
+            </div>
+          </div>
+          <div class="modal-footer">
+            <button class="btn btn-ghost" id="btn-cancel-settings">Cancel</button>
+            <button class="btn btn-primary" id="btn-save-settings">Save Configuration</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </body>
+</html>

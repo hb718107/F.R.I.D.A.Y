@@ -1,0 +1,538 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>F.R.I.D.A.Y. - Particle Cloud Playground & Live Tuning Deck</title>
+  <style>
+    :root {
+      --bg: #030509;
+      --card-bg: #070b14;
+      --border: #131b2c;
+      --text: #f1f5f9;
+      --muted: #64748b;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      user-select: none;
+    }
+
+    body {
+      background-color: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      overflow-x: hidden;
+    }
+
+    header {
+      padding: 16px 24px;
+      background: #050810;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .title {
+      font-size: 16px;
+      font-weight: 700;
+      letter-spacing: 1px;
+      color: #38bdf8;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .badge {
+      font-size: 11px;
+      background: rgba(56, 189, 248, 0.15);
+      border: 1px solid rgba(56, 189, 248, 0.3);
+      padding: 2px 8px;
+      border-radius: 4px;
+      color: #38bdf8;
+    }
+
+    /* Live Tuning Control Strip */
+    .tuning-deck {
+      background: #090e1a;
+      border-bottom: 1px solid var(--border);
+      padding: 12px 24px;
+      display: flex;
+      align-items: center;
+      gap: 28px;
+      flex-wrap: wrap;
+    }
+
+    .control-group {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .control-label {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      color: var(--muted);
+      min-width: 90px;
+    }
+
+    .control-value {
+      font-size: 11px;
+      font-family: monospace;
+      font-weight: 700;
+      color: #38bdf8;
+      width: 40px;
+    }
+
+    input[type="range"] {
+      -webkit-appearance: none;
+      width: 130px;
+      height: 4px;
+      background: #1e293b;
+      border-radius: 2px;
+      outline: none;
+    }
+
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      background: #38bdf8;
+      cursor: pointer;
+      box-shadow: 0 0 8px rgba(56, 189, 248, 0.6);
+      transition: transform 0.1s;
+    }
+
+    input[type="range"]::-webkit-slider-thumb:hover {
+      transform: scale(1.2);
+    }
+
+    button {
+      background: #0f172a;
+      color: #f8fafc;
+      border: 1px solid var(--border);
+      padding: 8px 18px;
+      border-radius: 6px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.25s;
+    }
+
+    button:hover {
+      background: #1e293b;
+      border-color: #38bdf8;
+    }
+
+    button.active-btn {
+      background: rgba(239, 68, 68, 0.25);
+      border-color: #ef4444;
+      color: #fca5a5;
+      box-shadow: 0 0 15px rgba(239, 68, 68, 0.35);
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 20px;
+      padding: 24px;
+      flex: 1;
+    }
+
+    .entity-card {
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 16px;
+      position: relative;
+      box-shadow: 0 10px 35px rgba(0, 0, 0, 0.6);
+      transition: all 0.3s;
+      overflow: hidden;
+    }
+
+    .entity-card:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 16px 45px rgba(0, 0, 0, 0.8);
+    }
+
+    .canvas-container {
+      width: 100%;
+      height: 290px;
+      position: relative;
+    }
+
+    canvas {
+      width: 100% !important;
+      height: 100% !important;
+      display: block;
+    }
+
+    .entity-info {
+      width: 100%;
+      text-align: center;
+      margin-top: 10px;
+      z-index: 2;
+    }
+
+    .entity-name {
+      font-size: 16px;
+      font-weight: 800;
+      letter-spacing: 1.5px;
+    }
+
+    .entity-role {
+      font-size: 11px;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    .status-chip {
+      display: inline-block;
+      margin-top: 8px;
+      font-size: 10px;
+      padding: 3px 10px;
+      border-radius: 12px;
+      font-weight: 700;
+      letter-spacing: 0.5px;
+      transition: all 0.3s;
+    }
+
+    .helen-accent { color: #22d3ee; }
+    .vision-accent { color: #60a5fa; }
+    .forge-accent { color: #fbbf24; }
+    .aegis-accent { color: #34d399; }
+
+    .status-standby { background: #0f172a; color: #64748b; }
+    .status-active { background: rgba(56, 189, 248, 0.25); color: #38bdf8; }
+  </style>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+</head>
+<body>
+
+  <header>
+    <div class="title">
+      <span>F.R.I.D.A.Y.</span>
+      <span class="badge">Single-Entity Particle Cloud Burst</span>
+    </div>
+    <button id="btn-ignite">🔥 IGNITE PROTOCOLS</button>
+  </header>
+
+  <!-- Real-Time Tuning Controls -->
+  <div class="tuning-deck">
+    <div class="control-group">
+      <span class="control-label">Particle Size</span>
+      <input type="range" id="slider-size" min="0.1" max="1.5" step="0.05" value="0.25">
+      <span class="control-value" id="val-size">0.25</span>
+    </div>
+
+    <div class="control-group">
+      <span class="control-label">Intensity / Glow</span>
+      <input type="range" id="slider-intensity" min="0.2" max="2.0" step="0.05" value="1.50">
+      <span class="control-value" id="val-intensity">1.50</span>
+    </div>
+
+    <div class="control-group">
+      <span class="control-label">Burst Radius</span>
+      <input type="range" id="slider-radius" min="0.5" max="2.0" step="0.05" value="0.90">
+      <span class="control-value" id="val-radius">0.90</span>
+    </div>
+
+    <div class="control-group">
+      <span class="control-label">Orbit Speed</span>
+      <input type="range" id="slider-speed" min="0.001" max="0.015" step="0.0005" value="0.0070">
+      <span class="control-value" id="val-speed">0.0070</span>
+    </div>
+  </div>
+
+  <main class="grid">
+    <!-- Entity 1: H.E.L.E.N. -->
+    <div class="entity-card" id="card-helen">
+      <div class="canvas-container" id="container-helen"></div>
+      <div class="entity-info">
+        <div class="entity-name helen-accent">H.E.L.E.N.</div>
+        <div class="entity-role">Intake & Triage Cloud</div>
+        <span class="status-chip status-standby" id="chip-helen">CONDENSED CLOUD (IDLE)</span>
+      </div>
+    </div>
+
+    <!-- Entity 2: V.I.S.I.O.N. -->
+    <div class="entity-card" id="card-vision">
+      <div class="canvas-container" id="container-vision"></div>
+      <div class="entity-info">
+        <div class="entity-name vision-accent">V.I.S.I.O.N.</div>
+        <div class="entity-role">Deep Symbol AST Cloud</div>
+        <span class="status-chip status-standby" id="chip-vision">CONDENSED CLOUD (IDLE)</span>
+      </div>
+    </div>
+
+    <!-- Entity 3: F.O.R.G.E. -->
+    <div class="entity-card" id="card-forge">
+      <div class="canvas-container" id="container-forge"></div>
+      <div class="entity-info">
+        <div class="entity-name forge-accent">F.O.R.G.E.</div>
+        <div class="entity-role">Frontier Synthesis Cloud</div>
+        <span class="status-chip status-standby" id="chip-forge">CONDENSED CLOUD (IDLE)</span>
+      </div>
+    </div>
+
+    <!-- Entity 4: A.E.G.I.S. -->
+    <div class="entity-card" id="card-aegis">
+      <div class="canvas-container" id="container-aegis"></div>
+      <div class="entity-info">
+        <div class="entity-name aegis-accent">A.E.G.I.S.</div>
+        <div class="entity-role">Defense & Sandbox Cloud</div>
+        <span class="status-chip status-standby" id="chip-aegis">CONDENSED CLOUD (IDLE)</span>
+      </div>
+    </div>
+  </main>
+
+  <script>
+    function createEntityParticleTexture() {
+      const canvas = document.createElement('canvas');
+      canvas.width = 128;
+      canvas.height = 128;
+      const ctx = canvas.getContext('2d');
+
+      const gradient = ctx.createRadialGradient(64, 64, 0, 64, 64, 64);
+      gradient.addColorStop(0, 'rgba(255, 255, 255, 1)');
+      gradient.addColorStop(0.2, 'rgba(255, 255, 255, 0.85)');
+      gradient.addColorStop(0.5, 'rgba(255, 255, 255, 0.35)');
+      gradient.addColorStop(0.8, 'rgba(255, 255, 255, 0.08)');
+      gradient.addColorStop(1, 'rgba(255, 255, 255, 0)');
+
+      ctx.fillStyle = gradient;
+      ctx.fillRect(0, 0, 128, 128);
+
+      return new THREE.CanvasTexture(canvas);
+    }
+
+    const particleTexture = createEntityParticleTexture();
+
+    // Locked Golden Parameters
+    const params = {
+      baseSize: 0.25,
+      intensity: 1.50,
+      burstRadius: 0.90,
+      orbitSpeed: 0.0070
+    };
+
+    const entitiesConfig = [
+      { id: "helen", color: 0x06b6d4, container: "container-helen" },
+      { id: "vision", color: 0x3b82f6, container: "container-vision" },
+      { id: "forge", color: 0xf59e0b, container: "container-forge" },
+      { id: "aegis", color: 0x10b981, container: "container-aegis" }
+    ];
+
+    const entities = [];
+    let isIgnited = false;
+
+    entitiesConfig.forEach(cfg => {
+      const container = document.getElementById(cfg.container);
+      const width = container.clientWidth;
+      const height = container.clientHeight;
+
+      const scene = new THREE.Scene();
+      const camera = new THREE.PerspectiveCamera(45, width / height, 0.1, 1000);
+      camera.position.z = 4.4;
+
+      const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+      renderer.setSize(width, height);
+      renderer.setPixelRatio(window.devicePixelRatio);
+      container.appendChild(renderer.domElement);
+
+      const group = new THREE.Group();
+      scene.add(group);
+
+      const particleCount = 280;
+      const geo = new THREE.BufferGeometry();
+      const positions = new Float32Array(particleCount * 3);
+      
+      const idleCoords = [];
+      const unitVectors = []; // Directions for variable burst radius
+
+      for (let i = 0; i < particleCount; i++) {
+        const theta = Math.random() * Math.PI * 2;
+        const phi = Math.acos((Math.random() * 2) - 1);
+        
+        // Idle radius: condensed cluster (0.12 - 0.45)
+        const rIdle = 0.12 + Math.cbrt(Math.random()) * 0.42;
+        const ix = rIdle * Math.sin(phi) * Math.cos(theta);
+        const iy = rIdle * Math.sin(phi) * Math.sin(theta);
+        const iz = rIdle * Math.cos(phi);
+        idleCoords.push({ x: ix, y: iy, z: iz });
+
+        // Normalized direction vector + dispersion variance
+        const dispersion = 0.8 + Math.random() * 0.4;
+        unitVectors.push({
+          x: Math.sin(phi) * Math.cos(theta) * dispersion,
+          y: Math.sin(phi) * Math.sin(theta) * dispersion,
+          z: Math.cos(phi) * dispersion
+        });
+
+        positions[i * 3] = ix;
+        positions[i * 3 + 1] = iy;
+        positions[i * 3 + 2] = iz;
+      }
+
+      geo.setAttribute('position', new THREE.BufferAttribute(positions, 3));
+
+      const mat = new THREE.PointsMaterial({
+        size: params.baseSize,
+        map: particleTexture,
+        transparent: true,
+        opacity: params.intensity * 0.7,
+        color: cfg.color,
+        blending: THREE.AdditiveBlending,
+        depthWrite: false
+      });
+
+      const particleCloud = new THREE.Points(geo, mat);
+      group.add(particleCloud);
+
+      entities.push({
+        id: cfg.id,
+        group,
+        particleCloud,
+        geo,
+        mat,
+        idleCoords,
+        unitVectors,
+        expansionProgress: 0.0,
+        targetProgress: 0.0,
+        renderer,
+        scene,
+        camera
+      });
+    });
+
+    // Slider Listeners
+    const sliderSize = document.getElementById("slider-size");
+    const valSize = document.getElementById("val-size");
+    sliderSize.addEventListener("input", (e) => {
+      params.baseSize = parseFloat(e.target.value);
+      valSize.textContent = params.baseSize.toFixed(2);
+    });
+
+    const sliderIntensity = document.getElementById("slider-intensity");
+    const valIntensity = document.getElementById("val-intensity");
+    sliderIntensity.addEventListener("input", (e) => {
+      params.intensity = parseFloat(e.target.value);
+      valIntensity.textContent = params.intensity.toFixed(2);
+    });
+
+    const sliderRadius = document.getElementById("slider-radius");
+    const valRadius = document.getElementById("val-radius");
+    sliderRadius.addEventListener("input", (e) => {
+      params.burstRadius = parseFloat(e.target.value);
+      valRadius.textContent = params.burstRadius.toFixed(2);
+    });
+
+    const sliderSpeed = document.getElementById("slider-speed");
+    const valSpeed = document.getElementById("val-speed");
+    sliderSpeed.addEventListener("input", (e) => {
+      params.orbitSpeed = parseFloat(e.target.value);
+      valSpeed.textContent = params.orbitSpeed.toFixed(4);
+    });
+
+    // Animation Loop (NO PULSING - Smooth Pure Orbit & Combustion)
+    function animate() {
+      requestAnimationFrame(animate);
+
+      const time = Date.now() * 0.001;
+
+      entities.forEach((ent) => {
+        // 1. Lerp Expansion (Combustion Burst or Condensation)
+        ent.expansionProgress += (ent.targetProgress - ent.expansionProgress) * 0.07;
+
+        const posAttr = ent.geo.attributes.position;
+        const arr = posAttr.array;
+        const p = ent.expansionProgress;
+
+        for (let i = 0; i < ent.idleCoords.length; i++) {
+          const idle = ent.idleCoords[i];
+          const dir = ent.unitVectors[i];
+          
+          // Target exploded position governed by the Radius Slider
+          const ax = dir.x * params.burstRadius;
+          const ay = dir.y * params.burstRadius;
+          const az = dir.z * params.burstRadius;
+
+          // Pure smooth position (NO heartbeat pulse)
+          arr[i * 3] = idle.x + (ax - idle.x) * p;
+          arr[i * 3 + 1] = idle.y + (ay - idle.y) * p;
+          arr[i * 3 + 2] = idle.z + (az - idle.z) * p;
+        }
+        posAttr.needsUpdate = true;
+
+        // 2. Real-Time Size and Intensity from Sliders
+        const dynamicSize = params.baseSize * (1.0 + p * 0.4);
+        ent.mat.size = dynamicSize;
+        ent.mat.opacity = Math.min(1.0, params.intensity * (0.65 + p * 0.35));
+
+        // 3. Smooth Orbit Revolution
+        const speed = isIgnited ? params.orbitSpeed * 2.2 : params.orbitSpeed;
+        ent.particleCloud.rotation.y += speed;
+        ent.particleCloud.rotation.x = Math.sin(time * 0.5) * (isIgnited ? 0.18 : 0.05);
+
+        ent.renderer.render(ent.scene, ent.camera);
+      });
+    }
+    animate();
+
+    // Ignition Trigger Action
+    const igniteBtn = document.getElementById("btn-ignite");
+    igniteBtn.addEventListener("click", () => {
+      isIgnited = !isIgnited;
+
+      if (isIgnited) {
+        igniteBtn.textContent = "🧊 EXTINGUISH TO IDLE";
+        igniteBtn.classList.add("active-btn");
+
+        entities.forEach(ent => {
+          ent.targetProgress = 1.0; // Combust & burst out!
+          const chip = document.getElementById(`chip-${ent.id}`);
+          if (chip) {
+            chip.textContent = "BURST OUT / IN WORK";
+            chip.className = "status-chip status-active";
+          }
+        });
+
+      } else {
+        igniteBtn.textContent = "🔥 IGNITE PROTOCOLS";
+        igniteBtn.classList.remove("active-btn");
+
+        entities.forEach(ent => {
+          ent.targetProgress = 0.0; // Condense back to resting cloud!
+          const chip = document.getElementById(`chip-${ent.id}`);
+          if (chip) {
+            chip.textContent = "CONDENSED CLOUD (IDLE)";
+            chip.className = "status-chip status-standby";
+          }
+        });
+      }
+    });
+
+    // Window Resize
+    window.addEventListener("resize", () => {
+      entities.forEach(ent => {
+        const container = ent.renderer.domElement.parentElement;
+        ent.camera.aspect = container.clientWidth / container.clientHeight;
+        ent.camera.updateProjectionMatrix();
+        ent.renderer.setSize(container.clientWidth, container.clientHeight);
+      });
+    });
+  </script>
+</body>
+</html>

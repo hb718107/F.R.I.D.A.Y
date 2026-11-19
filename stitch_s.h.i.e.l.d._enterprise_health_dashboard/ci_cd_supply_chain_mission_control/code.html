@@ -1,0 +1,438 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>S.H.I.E.L.D. - Pipeline &amp; Deployment Control</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@400;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    colors: {
+                        "surface-container-lowest": "#010f1f",
+                        "surface": "#051424",
+                        "on-surface-variant": "#c2c6d6",
+                        "primary-fixed-dim": "#adc6ff",
+                        "surface-container-highest": "#273647",
+                        "background": "#051424",
+                        "tertiary-container": "#ca8100",
+                        "inverse-surface": "#d4e4fa",
+                        "surface-dim": "#051424",
+                        "on-error": "#690005",
+                        "on-primary": "#002e6a",
+                        "on-error-container": "#ffdad6",
+                        "surface-container": "#122131",
+                        "on-tertiary": "#472a00",
+                        "inverse-on-surface": "#233143",
+                        "surface-container-high": "#1c2b3c",
+                        "secondary-fixed-dim": "#4edea3",
+                        "on-secondary-fixed": "#002113",
+                        "inverse-primary": "#005ac2",
+                        "secondary-fixed": "#6ffbbe",
+                        "on-surface": "#d4e4fa",
+                        "secondary-container": "#00a572",
+                        "secondary": "#4edea3",
+                        "on-secondary": "#003824",
+                        "error": "#ffb4ab",
+                        "on-primary-container": "#00285d",
+                        "surface-bright": "#2c3a4c",
+                        "on-tertiary-fixed-variant": "#653e00",
+                        "on-primary-fixed": "#001a42",
+                        "surface-container-low": "#0d1c2d",
+                        "on-secondary-fixed-variant": "#005236",
+                        "surface-tint": "#adc6ff",
+                        "tertiary": "#ffb95f",
+                        "outline-variant": "#424754",
+                        "tertiary-fixed": "#ffddb8",
+                        "error-container": "#93000a",
+                        "tertiary-fixed-dim": "#ffb95f",
+                        "primary": "#adc6ff",
+                        "primary-container": "#4d8eff",
+                        "on-background": "#d4e4fa",
+                        "primary-fixed": "#d8e2ff",
+                        "on-tertiary-fixed": "#2a1700",
+                        "surface-variant": "#273647",
+                        "outline": "#8c909f",
+                        "on-secondary-container": "#00311f",
+                        "on-tertiary-container": "#3e2400",
+                        "on-primary-fixed-variant": "#004395"
+                    },
+                    borderRadius: {
+                        DEFAULT: "0.125rem",
+                        lg: "0.25rem",
+                        xl: "0.5rem",
+                        full: "0.75rem"
+                    },
+                    spacing: {
+                        base: "4px",
+                        lg: "24px",
+                        sm: "8px",
+                        margin: "24px",
+                        xs: "4px",
+                        gutter: "16px",
+                        xl: "40px",
+                        md: "16px"
+                    },
+                    fontFamily: {
+                        "headline-sm": ["Inter"],
+                        "code-md": ["JetBrains Mono"],
+                        "body-lg": ["Inter"],
+                        "body-sm": ["Inter"],
+                        "label-caps": ["JetBrains Mono"],
+                        "body-md": ["Inter"],
+                        "headline-lg": ["Inter"],
+                        "headline-md": ["Inter"]
+                    },
+                    fontSize: {
+                        "headline-sm": ["20px", { lineHeight: "28px", fontWeight: "600" }],
+                        "code-md": ["13px", { lineHeight: "20px", fontWeight: "400" }],
+                        "body-lg": ["16px", { lineHeight: "24px", fontWeight: "400" }],
+                        "body-sm": ["12px", { lineHeight: "18px", fontWeight: "400" }],
+                        "label-caps": ["11px", { lineHeight: "16px", letterSpacing: "0.05em", fontWeight: "700" }],
+                        "body-md": ["14px", { lineHeight: "20px", fontWeight: "400" }],
+                        "headline-lg": ["32px", { lineHeight: "40px", letterSpacing: "-0.02em", fontWeight: "700" }],
+                        "headline-md": ["24px", { lineHeight: "32px", letterSpacing: "-0.01em", fontWeight: "600" }]
+                    }
+                }
+            }
+        };
+    </script>
+<style>
+        .glass-panel {
+            background-color: rgba(30, 41, 59, 0.6);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid rgba(51, 65, 85, 0.5);
+        }
+        
+        .glow-hover:hover {
+            box-shadow: 0 0 12px rgba(59, 130, 246, 0.4);
+        }
+
+        /* High-density log striping */
+        .log-row:nth-child(even) {
+            background-color: rgba(39, 54, 71, 0.02); /* 2% lighter surface */
+        }
+        
+        /* Subtle scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: rgba(5, 20, 36, 0.5);
+        }
+        ::-webkit-scrollbar-thumb {
+            background: rgba(66, 71, 84, 0.5);
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: rgba(66, 71, 84, 0.8);
+        }
+
+        /* Terminal flow lines */
+        .terminal-flow-line {
+            position: absolute;
+            border: 2px dashed rgba(78, 222, 163, 0.3);
+            z-index: 0;
+        }
+        .terminal-flow-line.active {
+            border-style: solid;
+            border-color: rgba(78, 222, 163, 0.8);
+            box-shadow: 0 0 8px rgba(78, 222, 163, 0.5);
+        }
+    </style>
+</head>
+<body class="bg-background text-on-surface antialiased flex flex-col min-h-screen">
+<!-- Top Horizontal Navigation -->
+<header class="bg-surface-container border-b border-outline-variant/30 sticky top-0 z-50">
+<div class="px-gutter h-16 flex items-center justify-between">
+<div class="flex items-center gap-lg">
+<div class="flex items-center gap-sm">
+<img class="w-8 h-8 rounded-full object-cover" data-alt="A futuristic geometric logo resembling a stylized shield, glowing softly in cyan against a dark background, embodying the theme of advanced digital security and operations control." src="https://lh3.googleusercontent.com/aida-public/AB6AXuAQ9kTbta26sHgbdtWzWzpa-p1WsLudBRNQkAnPzzwcHtXBZaqEI9k507-FPRDeTGGF9s6u_AD2MMnNDUpto6aQOlny2jAiZDG2ufbV0uvXCU9N-ekqWYokjyPAZ7Km08ULRSN_vN5qdw8hVZUDFdOodCjL6q2uthhmmKSwlo7tfzokaWrwczgPKVJJ4LwH2IBWuzHBNZYE2Y1fyDp50KbKQjjYkU6iE7ZebGy3tDuYkOPflrWOaPAO"/>
+<div>
+<h1 class="font-headline-sm text-[16px] text-on-surface leading-tight">Global Ops</h1>
+<p class="font-label-caps text-[10px] text-on-surface-variant">S.H.I.E.L.D. CONTROL</p>
+</div>
+</div>
+<!-- Nav Links -->
+<nav class="hidden md:flex items-center gap-xs">
+<a class="flex items-center gap-xs px-md py-sm rounded-DEFAULT text-on-surface-variant hover:bg-surface-variant/50 hover:text-on-surface transition-colors" href="#">
+<span class="material-symbols-outlined text-[18px]">dashboard</span>
+<span class="font-body-sm">Overview</span>
+</a>
+<a class="flex items-center gap-xs px-md py-sm rounded-DEFAULT text-secondary bg-secondary-container/10 border-b-2 border-secondary font-medium transition-colors" href="#">
+<span class="material-symbols-outlined text-[18px]">account_tree</span>
+<span class="font-body-sm">Pipelines</span>
+</a>
+<a class="flex items-center gap-xs px-md py-sm rounded-DEFAULT text-on-surface-variant hover:bg-surface-variant/50 hover:text-on-surface transition-colors" href="#">
+<span class="material-symbols-outlined text-[18px]">analytics</span>
+<span class="font-body-sm">Telemetry</span>
+</a>
+<a class="flex items-center gap-xs px-md py-sm rounded-DEFAULT text-on-surface-variant hover:bg-surface-variant/50 hover:text-on-surface transition-colors" href="#">
+<span class="material-symbols-outlined text-[18px]">error</span>
+<span class="font-body-sm">Incidents</span>
+</a>
+</nav>
+</div>
+<div class="flex items-center gap-md">
+<!-- Workspace Switcher -->
+<div class="hidden lg:block relative">
+<button class="flex items-center gap-sm px-sm py-xs rounded-DEFAULT border border-outline-variant/50 bg-surface hover:bg-surface-variant/50 transition-colors">
+<div class="w-5 h-5 rounded bg-primary/20 flex items-center justify-center text-primary">
+<span class="material-symbols-outlined text-[14px]">dns</span>
+</div>
+<span class="font-body-sm text-on-surface">Production</span>
+<span class="material-symbols-outlined text-on-surface-variant text-[18px]">expand_more</span>
+</button>
+</div>
+<div class="w-px h-6 bg-outline-variant/50 mx-xs hidden md:block"></div>
+<div class="flex items-center gap-sm text-on-surface-variant">
+<button class="p-xs rounded-DEFAULT hover:bg-primary/10 hover:text-primary transition-colors">
+<span class="material-symbols-outlined">hub</span>
+</button>
+<button class="p-xs rounded-DEFAULT hover:bg-primary/10 hover:text-primary transition-colors">
+<span class="material-symbols-outlined">settings</span>
+</button>
+<img class="w-8 h-8 rounded-full border border-outline-variant object-cover ml-xs cursor-pointer hover:border-primary transition-colors" data-alt="A professional headshot of a software engineer or agent in a dark tech environment, lit by the glow of multiple monitors displaying code and graphs. Cinematic lighting, cyberpunk undertones." src="https://lh3.googleusercontent.com/aida-public/AB6AXuBLOPrFlsMb8sNGM03TVGcQTinrcifAoLIESmW1yCvE1QTE15W5w-8lxKQRbP_jmvpMhO4g2hPllxrq9KI5YR349RYwT3TWOfz6oT4DpoHIpLp0LuYGCUfc1Ft1b3_oRLn4I6MvYsn5mLqfBiTrKX-vnWDGU86fHsTEC2g0HKf5i2fTQ0nhjfkrSYpg117UuCG74fdvtYYbopHWeR-D7UW6WJAvdF3_8GvaruMemSz6zlcashMVEhYd"/>
+</div>
+</div>
+</div>
+</header>
+<!-- Main Content Area -->
+<main class="flex-1 p-margin md:p-xl overflow-y-auto max-w-[1600px] mx-auto w-full">
+<div class="mb-lg flex flex-col md:flex-row md:justify-between md:items-end gap-md">
+<div>
+<h2 class="font-headline-lg text-headline-lg text-on-surface mb-xs">Deployment Control</h2>
+<p class="font-body-md text-body-md text-on-surface-variant">Monitoring software supply chain integrity from PR to Production.</p>
+</div>
+<div class="flex gap-sm self-start md:self-auto">
+<button class="font-body-md text-body-md px-md py-sm rounded-DEFAULT border border-primary text-primary hover:bg-primary/10 transition-colors">
+                        Pause Deployments
+                    </button>
+<button class="font-body-md text-body-md px-md py-sm rounded-DEFAULT bg-primary text-on-primary glow-hover transition-all flex items-center gap-xs">
+<span class="material-symbols-outlined text-[18px]">add</span>
+                        New Release
+                    </button>
+</div>
+</div>
+<!-- Layout Grid -->
+<div class="grid grid-cols-1 lg:grid-cols-12 gap-gutter md:gap-lg">
+<!-- Supply Chain Terminal Visualization (Spans Full Width) -->
+<div class="lg:col-span-12 glass-panel rounded-lg p-lg relative overflow-hidden">
+<div class="flex justify-between items-center mb-xl border-b border-outline-variant/30 pb-sm">
+<h3 class="font-headline-sm text-headline-sm text-on-surface flex items-center gap-xs">
+<span class="material-symbols-outlined text-secondary">account_tree</span>
+                            Supply Chain: release-v2.4.1
+                        </h3>
+<div class="flex items-center gap-sm">
+<span class="font-code-md text-on-surface-variant text-[12px]">TID: 8f2a-99b1</span>
+<span class="font-label-caps text-label-caps bg-secondary/10 text-secondary px-sm py-xs rounded-DEFAULT border border-secondary/20 flex items-center gap-xs">
+<span class="w-2 h-2 rounded-full bg-secondary animate-pulse"></span>
+                                RUNNING
+                            </span>
+</div>
+</div>
+<!-- Complex Terminal Flow -->
+<div class="relative w-full h-[300px] font-code-md text-xs">
+<!-- Flow Lines (Background) -->
+<div class="terminal-flow-line active" style="top: 40px; left: 10%; width: 25%; height: 0;"></div>
+<div class="terminal-flow-line active" style="top: 40px; left: 35%; width: 0; height: 100px;"></div>
+<div class="terminal-flow-line active" style="top: 140px; left: 35%; width: 15%; height: 0;"></div>
+<div class="terminal-flow-line" style="top: 40px; left: 35%; width: 25%; height: 0;"></div>
+<div class="terminal-flow-line" style="top: 40px; left: 60%; width: 0; height: 100px;"></div>
+<div class="terminal-flow-line" style="top: 140px; left: 60%; width: 15%; height: 0;"></div>
+<div class="terminal-flow-line" style="top: 140px; left: 75%; width: 15%; height: 0;"></div>
+<!-- Nodes -->
+<!-- Source Node -->
+<div class="absolute flex flex-col items-center" style="top: 20px; left: 5%;">
+<div class="w-10 h-10 bg-surface-container-highest border border-secondary text-secondary rounded flex items-center justify-center shadow-[0_0_10px_rgba(78,222,163,0.3)] z-10">
+<span class="material-symbols-outlined">source</span>
+</div>
+<div class="mt-2 text-center">
+<span class="block text-on-surface font-bold">SOURCE</span>
+<span class="block text-secondary text-[10px]">main@a8f92bd</span>
+</div>
+</div>
+<!-- Build Node -->
+<div class="absolute flex flex-col items-center" style="top: 20px; left: 32%;">
+<div class="w-10 h-10 bg-surface-container-highest border border-secondary text-secondary rounded flex items-center justify-center shadow-[0_0_10px_rgba(78,222,163,0.3)] z-10">
+<span class="material-symbols-outlined">build</span>
+</div>
+<div class="mt-2 text-center">
+<span class="block text-on-surface font-bold">BUILD</span>
+<span class="block text-on-surface-variant text-[10px]">2m 14s</span>
+</div>
+</div>
+<!-- Security Scan Node (Branch 1) -->
+<div class="absolute flex flex-col items-center" style="top: 120px; left: 47%;">
+<div class="w-10 h-10 bg-surface-container-highest border border-secondary text-secondary rounded flex items-center justify-center shadow-[0_0_15px_rgba(78,222,163,0.6)] relative z-10">
+<div class="absolute inset-0 border border-secondary rounded animate-ping opacity-30"></div>
+<span class="material-symbols-outlined animate-spin-slow" style="animation: spin 3s linear infinite;">radar</span>
+</div>
+<div class="mt-2 text-center">
+<span class="block text-secondary font-bold">SEC_SCAN</span>
+<span class="block text-secondary text-[10px]">Analyzing...</span>
+</div>
+</div>
+<!-- Testing Node (Branch 2 - Pending) -->
+<div class="absolute flex flex-col items-center" style="top: 20px; left: 57%;">
+<div class="w-10 h-10 bg-surface-container border border-surface-variant text-on-surface-variant rounded flex items-center justify-center z-10">
+<span class="material-symbols-outlined">science</span>
+</div>
+<div class="mt-2 text-center opacity-50">
+<span class="block text-on-surface font-bold">TEST SUITE</span>
+<span class="block text-[10px]">Awaiting build</span>
+</div>
+</div>
+<!-- Staging Node (Pending) -->
+<div class="absolute flex flex-col items-center" style="top: 120px; left: 72%;">
+<div class="w-10 h-10 bg-surface-container border border-surface-variant text-on-surface-variant rounded flex items-center justify-center z-10">
+<span class="material-symbols-outlined">dns</span>
+</div>
+<div class="mt-2 text-center opacity-50">
+<span class="block text-on-surface font-bold">STAGING</span>
+<span class="block text-[10px]">Pending</span>
+</div>
+</div>
+<!-- Prod Node (Pending) -->
+<div class="absolute flex flex-col items-center" style="top: 120px; left: 87%;">
+<div class="w-10 h-10 bg-surface-container border border-surface-variant text-on-surface-variant rounded flex items-center justify-center z-10">
+<span class="material-symbols-outlined">rocket_launch</span>
+</div>
+<div class="mt-2 text-center opacity-50">
+<span class="block text-on-surface font-bold">PROD</span>
+<span class="block text-[10px]">Pending</span>
+</div>
+</div>
+<!-- Artifacts Box -->
+<div class="absolute bottom-4 left-4 border border-outline-variant/30 bg-surface/80 p-sm rounded text-[10px] w-64 backdrop-blur">
+<div class="text-on-surface font-bold mb-1 border-b border-outline-variant/30 pb-1">Artifacts Generated</div>
+<div class="flex justify-between text-on-surface-variant"><span>ui-bundle.tar.gz</span> <span class="text-secondary">42MB</span></div>
+<div class="flex justify-between text-on-surface-variant"><span>api-server:latest</span> <span class="text-secondary">118MB</span></div>
+<div class="flex justify-between text-on-surface-variant"><span>sbom.json</span> <span class="text-secondary">1.2MB</span></div>
+</div>
+</div>
+</div>
+<!-- Integrated Developer Workflow (Spans Full Width, Split Internally) -->
+<div class="lg:col-span-12 grid grid-cols-1 lg:grid-cols-12 gap-gutter md:gap-lg h-[600px]">
+<!-- Active PRs -->
+<div class="lg:col-span-4 glass-panel rounded-lg p-lg flex flex-col border border-outline-variant/30">
+<div class="flex justify-between items-center mb-md pb-sm border-b border-outline-variant/30">
+<h3 class="font-headline-sm text-headline-sm text-on-surface flex items-center gap-xs">
+<span class="material-symbols-outlined text-primary">merge</span>
+                            Integration Queue
+                        </h3>
+<span class="material-symbols-outlined text-on-surface-variant text-[20px]">filter_list</span>
+</div>
+<div class="flex-1 overflow-y-auto pr-xs space-y-sm">
+<!-- PR Item 1 -->
+<div class="bg-surface-container rounded-DEFAULT p-md border-l-4 border-secondary hover:bg-surface-variant/50 transition-colors cursor-pointer group">
+<div class="flex justify-between items-start mb-xs">
+<div class="font-code-md text-[13px] text-primary group-hover:underline">#1402: feat/auth-refactor</div>
+<div class="flex items-center gap-xs text-secondary bg-secondary/10 px-xs py-xs rounded border border-secondary/20">
+<span class="material-symbols-outlined text-[14px]">verified</span>
+<span class="font-label-caps text-[10px]">S.H.I.E.L.D. VERIFIED</span>
+</div>
+</div>
+<p class="font-body-sm text-body-sm text-on-surface mb-sm line-clamp-2">Implement OAuth2 refresh token rotation and session invalidation across distributed nodes.</p>
+<div class="flex justify-between items-center text-on-surface-variant font-body-sm text-body-sm">
+<div class="flex items-center gap-xs">
+<img class="w-5 h-5 rounded-full object-cover" data-alt="A tiny 16x16 avatar of a smiling female developer wearing a dark hoodie, set against a neon blue background. High contrast, sharp focus." src="https://lh3.googleusercontent.com/aida-public/AB6AXuAX-iOLgFo7GtsA4kcxYLgb-05oZ987cInXubcn6YJvYGZiUfD4s3uycTM3wWUdkPwHz4bu7JT9Wu8e80hVzzFOp6b94OAssR8o10utMmC2FCvW5EnWBd9H8jYUQbnP5leqO0a3UEPXLCelHpb2CQwbttF276NKVrPeanIncc7d4ZkHByT88FXzXK0608eNJNYMwXTpX8brCwYplML0h-_k4lx4aBIkOjG23kipJO-TtzK5mnbUpl87"/>
+<span class="text-[11px]">jdoe</span>
+</div>
+<span class="text-[11px]">2h ago</span>
+</div>
+</div>
+<!-- PR Item 2 -->
+<div class="bg-surface-container rounded-DEFAULT p-md border-l-4 border-error hover:bg-surface-variant/50 transition-colors cursor-pointer">
+<div class="flex justify-between items-start mb-xs">
+<div class="font-code-md text-[13px] text-primary hover:underline">#1401: fix/memory-leak-db</div>
+<div class="flex items-center gap-xs text-error bg-error/10 px-xs py-xs rounded border border-error/20">
+<span class="material-symbols-outlined text-[14px]">report</span>
+<span class="font-label-caps text-[10px]">INC-402 LINKED</span>
+</div>
+</div>
+<p class="font-body-sm text-body-sm text-on-surface mb-sm line-clamp-1">Resolve unclosed connection pools in worker nodes</p>
+<div class="flex justify-between items-center text-on-surface-variant font-body-sm text-body-sm">
+<div class="flex items-center gap-xs">
+<span class="w-5 h-5 rounded-full bg-tertiary flex items-center justify-center text-on-tertiary text-[10px] font-bold">A</span>
+<span class="text-[11px]">asmith</span>
+</div>
+<span class="text-[11px]">5h ago</span>
+</div>
+</div>
+<!-- PR Item 3 -->
+<div class="bg-surface-container rounded-DEFAULT p-md border-l-4 border-secondary hover:bg-surface-variant/50 transition-colors cursor-pointer">
+<div class="flex justify-between items-start mb-xs">
+<div class="font-code-md text-[13px] text-primary hover:underline">#1398: chore/deps-update</div>
+<div class="flex items-center gap-xs text-secondary bg-secondary/10 px-xs py-xs rounded border border-secondary/20">
+<span class="material-symbols-outlined text-[14px]">verified</span>
+<span class="font-label-caps text-[10px]">S.H.I.E.L.D. VERIFIED</span>
+</div>
+</div>
+<p class="font-body-sm text-body-sm text-on-surface mb-sm line-clamp-1">Bump react from 18.2 to 18.3</p>
+<div class="flex justify-between items-center text-on-surface-variant font-body-sm text-body-sm">
+<div class="flex items-center gap-xs">
+<span class="material-symbols-outlined text-[16px]">smart_toy</span>
+<span class="text-[11px]">dependabot</span>
+</div>
+<span class="text-[11px]">1d ago</span>
+</div>
+</div>
+</div>
+</div>
+<!-- CI/CD Logs -->
+<div class="lg:col-span-8 glass-panel rounded-lg flex flex-col overflow-hidden border border-outline-variant/30 h-full">
+<div class="flex justify-between items-center p-sm bg-surface-container-highest border-b border-outline-variant/30 shadow-sm z-10">
+<div class="flex items-center gap-md">
+<div class="flex items-center gap-sm">
+<span class="material-symbols-outlined text-secondary text-[20px]">terminal</span>
+<h3 class="font-code-md text-[14px] font-bold text-on-surface">runner-0x8f2a.log</h3>
+</div>
+<div class="hidden sm:flex gap-xs text-[11px] font-code-md">
+<span class="px-2 py-0.5 bg-surface rounded border border-outline-variant/50 text-on-surface-variant">SEC_SCAN</span>
+<span class="px-2 py-0.5 bg-surface rounded border border-outline-variant/50 text-on-surface-variant">NODE_14</span>
+</div>
+</div>
+<div class="flex items-center gap-sm">
+<div class="flex items-center gap-xs text-secondary bg-secondary/10 px-sm py-1 rounded">
+<span class="w-2 h-2 rounded-full bg-secondary animate-pulse"></span>
+<span class="font-label-caps text-[10px] tracking-wider">TAILING</span>
+</div>
+<div class="w-px h-4 bg-outline-variant/50"></div>
+<button class="p-1 hover:bg-surface-variant rounded text-on-surface-variant transition-colors" title="Download Logs">
+<span class="material-symbols-outlined text-[18px]">download</span>
+</button>
+<button class="p-1 hover:bg-surface-variant rounded text-on-surface-variant transition-colors" title="Expand View">
+<span class="material-symbols-outlined text-[18px]">fullscreen</span>
+</button>
+</div>
+</div>
+<div class="flex-1 bg-[#020810] overflow-y-auto p-sm font-code-md text-[13px] text-on-surface-variant leading-relaxed">
+<div class="log-row py-1 px-sm flex gap-md hover:bg-surface-variant/20"><span class="text-outline w-24 shrink-0 opacity-70">14:02:11.012</span><span class="text-secondary w-16 shrink-0">[INFO]</span><span>Starting pipeline execution for commit a8f92bd</span></div>
+<div class="log-row py-1 px-sm flex gap-md hover:bg-surface-variant/20"><span class="text-outline w-24 shrink-0 opacity-70">14:02:11.450</span><span class="text-secondary w-16 shrink-0">[INFO]</span><span>Restoring workspace cache from s3://shield-cache/v2...</span></div>
+<div class="log-row py-1 px-sm flex gap-md hover:bg-surface-variant/20"><span class="text-outline w-24 shrink-0 opacity-70">14:02:14.210</span><span class="text-secondary w-16 shrink-0">[INFO]</span><span>Cache restored successfully (4.2GB)</span></div>
+<div class="log-row py-1 px-sm flex gap-md hover:bg-surface-variant/20 bg-primary/5 border-l-2 border-primary"><span class="text-outline w-24 shrink-0 opacity-70">14:02:14.500</span><span class="text-primary w-16 shrink-0">[EXEC]</span><span class="text-on-surface">$ yarn install --frozen-lockfile</span></div>
+<div class="log-row py-1 px-sm flex gap-md hover:bg-surface-variant/20"><span class="text-outline w-24 shrink-0 opacity-70">14:02:22.100</span><span class="text-on-surface-variant w-16 shrink-0">[OUT]</span><span>[1/4] Resolving packages...</span></div>
+<div class="log-row py-1 px-sm flex gap-md hover:bg-surface-variant/20"><span class="text-outline w-24 shrink-0 opacity-70">14:02:25.800</span><span class="text-on-surface-variant w-16 shrink-0">[OUT]</span><span>[2/4] Fetching packages...</span></div>
+<div class="log-row py-1 px-sm flex gap-md hover:bg-surface-variant/20"><span class="text-outline w-24 shrink-0 opacity-70">14:02:30.900</span><span class="text-on-surface-variant w-16 shrink-0">[OUT]</span><span>[3/4] Linking dependencies...</span></div>
+<div class="log-row py-1 px-sm flex gap-md hover:bg-surface-variant/20"><span class="text-outline w-24 shrink-0 opacity-70">14:02:45.000</span><span class="text-on-surface-variant w-16 shrink-0">[OUT]</span><span>[4/4] Building fresh packages...</span></div>
+<div class="log-row py-1 px-sm flex gap-md hover:bg-surface-variant/20"><span class="text-outline w-24 shrink-0 opacity-70">14:02:48.112</span><span class="text-secondary w-16 shrink-0">[INFO]</span><span>Dependencies installed. Starting integration tests...</span></div>
+<div class="log-row py-1 px-sm flex gap-md hover:bg-surface-variant/20 bg-primary/5 border-l-2 border-primary"><span class="text-outline w-24 shrink-0 opacity-70">14:02:48.500</span><span class="text-primary w-16 shrink-0">[EXEC]</span><span class="text-on-surface">$ jest --runInBand --config=jest.integration.js</span></div>
+<div class="log-row py-1 px-sm flex gap-md hover:bg-surface-variant/20 bg-tertiary/5 border-l-2 border-tertiary"><span class="text-outline w-24 shrink-0 opacity-70">14:02:50.000</span><span class="text-tertiary w-16 shrink-0">[WARN]</span><span>Running in band overrides worker allocation.</span></div>
+<div class="log-row py-1 px-sm flex gap-md hover:bg-surface-variant/20"><span class="text-outline w-24 shrink-0 opacity-70">14:02:52.400</span><span class="text-on-surface-variant w-16 shrink-0">[OUT]</span><span><span class="text-secondary bg-secondary/10 px-1 rounded mr-2">PASS</span> src/api/auth.test.ts (2.4s)</span></div>
+<div class="log-row py-1 px-sm flex gap-md hover:bg-surface-variant/20"><span class="text-outline w-24 shrink-0 opacity-70">14:02:54.100</span><span class="text-on-surface-variant w-16 shrink-0">[OUT]</span><span><span class="text-secondary bg-secondary/10 px-1 rounded mr-2">PASS</span> src/api/users.test.ts (1.7s)</span></div>
+<div class="log-row py-1 px-sm flex gap-md hover:bg-surface-variant/20"><span class="text-outline w-24 shrink-0 opacity-70">14:02:55.800</span><span class="text-on-surface-variant w-16 shrink-0">[OUT]</span><span><span class="text-secondary bg-secondary/10 px-1 rounded mr-2">PASS</span> src/services/billing.test.ts (1.7s)</span></div>
+<div class="log-row py-1 px-sm flex gap-md hover:bg-surface-variant/20"><span class="text-outline w-24 shrink-0 opacity-70">14:02:58.200</span><span class="text-on-surface-variant w-16 shrink-0">[OUT]</span><span>Running database migrations on ephemeral test db...</span></div>
+<div class="log-row py-1 px-sm flex gap-md hover:bg-surface-variant/20 bg-surface-variant/10"><span class="text-outline w-24 shrink-0 opacity-70">14:03:01.000</span><span class="text-on-surface-variant w-16 shrink-0">[OUT]</span><span class="animate-pulse text-on-surface">Waiting for DB readiness check... █</span></div>
+</div>
+</div>
+</div>
+</div>
+</main>
+</body></html>
