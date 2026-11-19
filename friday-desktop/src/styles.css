@@ -17,8 +17,9 @@
   --diff-add-text: lightgreen;
   --diff-del-bg: rgba(220, 20, 60, 0.2);
   --diff-del-text: lightcoral;
-  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
-  font-size: 14px;
+  font-family: 'Rajdhani', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  font-size: 15px;
+  letter-spacing: 0.3px;
   line-height: 1.5;
   color: var(--text-primary);
   background-color: var(--bg-primary);
@@ -76,20 +77,24 @@ body, html {
 }
 
 .brand-badge {
-  font-weight: 800;
-  letter-spacing: 1.5px;
-  font-size: 15px;
-  color: var(--accent-cyan);
-  padding: 3px 8px;
-  border-radius: 4px;
-  background: rgba(0, 206, 209, 0.12);
-  border: 1px solid rgba(0, 206, 209, 0.3);
+  font-family: 'Orbitron', -apple-system, sans-serif;
+  font-weight: 900;
+  letter-spacing: 3px;
+  font-size: 16px;
+  color: #38bdf8;
+  background: none;
+  border: none;
+  padding: 0;
+  text-shadow: 0 0 12px rgba(56, 189, 248, 0.4);
 }
 
 .brand-title {
+  font-family: 'Rajdhani', -apple-system, sans-serif;
   font-size: 13px;
+  letter-spacing: 0.8px;
+  text-transform: uppercase;
   color: var(--text-secondary);
-  font-weight: 500;
+  font-weight: 600;
 }
 
 .topbar-center {
@@ -135,12 +140,14 @@ body, html {
 
 /* Buttons */
 .btn {
+  font-family: 'Rajdhani', sans-serif;
+  letter-spacing: 0.5px;
   display: inline-flex;
   align-items: center;
   gap: 6px;
   padding: 6px 14px;
-  font-size: 13px;
-  font-weight: 600;
+  font-size: 14px;
+  font-weight: 700;
   border-radius: 6px;
   border: 1px solid transparent;
   cursor: pointer;
@@ -197,9 +204,10 @@ body, html {
 }
 
 .nav-section-title {
-  font-size: 11px;
+  font-family: 'Orbitron', sans-serif;
+  font-size: 10px;
   text-transform: uppercase;
-  letter-spacing: 0.8px;
+  letter-spacing: 1.5px;
   color: var(--text-muted);
   padding: 0 10px;
   margin-bottom: 6px;
@@ -274,8 +282,10 @@ body, html {
 }
 
 .pipeline-title {
-  font-size: 14px;
+  font-family: 'Orbitron', sans-serif;
+  font-size: 13px;
   font-weight: 700;
+  letter-spacing: 1px;
   color: var(--text-primary);
 }
 
@@ -310,14 +320,21 @@ body, html {
   border-color: var(--accent-emerald);
 }
 
-/* Reactor Spheres & Holographic AI Entity */
+/* 3D Canvas Spheres Container */
 .protocol-reactor-container {
   display: flex;
   align-items: center;
   justify-content: center;
-  width: 100px;
-  height: 100px;
+  width: 180px;
+  height: 180px;
   position: relative;
+  overflow: hidden;
+}
+
+.protocol-reactor-container canvas {
+  width: 100% !important;
+  height: 100% !important;
+  display: block;
 }
 
 .reactor-orb {
@@ -439,8 +456,10 @@ body, html {
 }
 
 .protocol-name {
+  font-family: 'Orbitron', sans-serif;
   font-size: 13px;
-  font-weight: 700;
+  font-weight: 800;
+  letter-spacing: 1.5px;
   color: var(--text-primary);
 }
 
@@ -588,11 +607,12 @@ body, html {
 }
 
 .panel-header {
+  font-family: 'Orbitron', sans-serif;
   padding: 10px 14px;
-  font-size: 12px;
+  font-size: 11px;
   font-weight: 700;
   text-transform: uppercase;
-  letter-spacing: 0.5px;
+  letter-spacing: 1px;
   color: var(--text-secondary);
   background: var(--bg-card);
   border-bottom: 1px solid var(--border-color);
@@ -784,8 +804,10 @@ body, html {
 }
 
 .protocol-detail-name {
+  font-family: 'Orbitron', sans-serif;
   font-size: 15px;
-  font-weight: 700;
+  font-weight: 800;
+  letter-spacing: 1.5px;
   color: var(--text-primary);
 }
 

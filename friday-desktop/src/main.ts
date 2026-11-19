@@ -1,4 +1,4 @@
-import { getProtocolHologramSvg } from "./model-assets";
+import { ProtocolSphere } from "./components/ProtocolSphere";
 
 interface Project {
   id: string;
@@ -23,14 +23,17 @@ const state = {
   activeTab: "overview",
   settings: {
     githubPat: "",
-    tier1Model: "",
+    tier1Model: "gemini",
     tier1Key: "",
-    tier2Model: "",
+    tier2Model: "claude",
     tier2Key: ""
   } as AppSettings,
   isRemediating: false,
   pullRequests: [] as { id: string; title: string; branch: string; status: string; time: string }[]
 };
+
+// 3D Canvas Spheres
+const spheres: Record<string, ProtocolSphere> = {};
 
 // DOM References
 let currentProjectNameEl: HTMLElement;
@@ -98,8 +101,103 @@ function initDom() {
   // Power Grid Visualizer Toggle
   document.getElementById("btn-toggle-power")?.addEventListener("click", togglePowerGrid);
 
-  updateReactorModelIcons();
+  // 3D Calibration Deck Listeners
+  initCalibrationControls();
+
+  init3DSpheres();
   renderProjectsList();
+
+  window.addEventListener("resize", () => {
+    Object.values(spheres).forEach(s => s.resize());
+  });
+}
+
+function initCalibrationControls() {
+  const toggleBtn = document.getElementById("btn-toggle-calibration");
+  const deck = document.getElementById("calibration-deck");
+
+  toggleBtn?.addEventListener("click", () => {
+    const isHidden = deck?.style.display === "none";
+    if (deck) deck.style.display = isHidden ? "flex" : "none";
+  });
+
+  // Box Size Slider
+  const boxSlider = document.getElementById("cal-box-size") as HTMLInputElement;
+  const boxVal = document.getElementById("cal-val-box")!;
+  boxSlider?.addEventListener("input", (e) => {
+    const size = (e.target as HTMLInputElement).value;
+    boxVal.textContent = `${size}px`;
+    document.querySelectorAll(".protocol-reactor-container").forEach(el => {
+      (el as HTMLElement).style.width = `${size}px`;
+      (el as HTMLElement).style.height = `${size}px`;
+    });
+    Object.values(spheres).forEach(s => s.resize());
+  });
+
+  // Zoom Slider
+  const zoomSlider = document.getElementById("cal-zoom") as HTMLInputElement;
+  const zoomVal = document.getElementById("cal-val-zoom")!;
+  zoomSlider?.addEventListener("input", (e) => {
+    const val = parseFloat((e.target as HTMLInputElement).value);
+    zoomVal.textContent = val.toFixed(1);
+    Object.values(spheres).forEach(s => s.setZoom(val));
+  });
+
+  // Particle Size Slider
+  const partSlider = document.getElementById("cal-part-size") as HTMLInputElement;
+  const partVal = document.getElementById("cal-val-part-size")!;
+  partSlider?.addEventListener("input", (e) => {
+    const val = parseFloat((e.target as HTMLInputElement).value);
+    partVal.textContent = val.toFixed(2);
+    Object.values(spheres).forEach(s => s.setParticleSize(val));
+  });
+
+  // Intensity Slider
+  const intSlider = document.getElementById("cal-intensity") as HTMLInputElement;
+  const intVal = document.getElementById("cal-val-intensity")!;
+  intSlider?.addEventListener("input", (e) => {
+    const val = parseFloat((e.target as HTMLInputElement).value);
+    intVal.textContent = val.toFixed(2);
+    Object.values(spheres).forEach(s => s.setIntensity(val));
+  });
+
+  // Burst Radius Slider
+  const burstSlider = document.getElementById("cal-burst") as HTMLInputElement;
+  const burstVal = document.getElementById("cal-val-burst")!;
+  burstSlider?.addEventListener("input", (e) => {
+    const val = parseFloat((e.target as HTMLInputElement).value);
+    burstVal.textContent = val.toFixed(2);
+    Object.values(spheres).forEach(s => s.setBurstRadius(val));
+  });
+
+  // Copy Values Button
+  document.getElementById("btn-copy-calibration")?.addEventListener("click", () => {
+    const summary = `Box: ${boxSlider.value}px | Zoom: ${zoomSlider.value} | ParticleSize: ${partSlider.value} | Intensity: ${intSlider.value} | BurstRadius: ${burstSlider.value}`;
+    navigator.clipboard.writeText(summary);
+    log(`[Calibration] Copied to clipboard: ${summary}`, "success");
+  });
+}
+
+function init3DSpheres() {
+  const configs = [
+    { id: "helen", colorHex: "#22d3ee", colorInt: 0x06b6d4, model: "gemini" },
+    { id: "vision", colorHex: "#60a5fa", colorInt: 0x3b82f6, model: "openai" },
+    { id: "forge", colorHex: "#fbbf24", colorInt: 0xf59e0b, model: "claude" },
+    { id: "aegis", colorHex: "#34d399", colorInt: 0x10b981, model: "deepseek" }
+  ];
+
+  configs.forEach(cfg => {
+    const container = document.querySelector(`#protocol-${cfg.id} .protocol-reactor-container`) as HTMLElement;
+    if (container) {
+      container.innerHTML = ""; // Clear plain 2D CSS orbs
+      spheres[cfg.id] = new ProtocolSphere({
+        container,
+        colorHex: cfg.colorHex,
+        colorInt: cfg.colorInt,
+        modelType: cfg.model
+      });
+    }
+  });
 }
 
 let isDemoPowered = false;
@@ -109,51 +207,18 @@ function togglePowerGrid() {
   const btn = document.getElementById("btn-toggle-power") as HTMLButtonElement;
 
   if (isDemoPowered) {
-    state.settings.tier1Model = "tier1-connected";
-    state.settings.tier2Model = "tier2-connected";
     btn.innerHTML = `<span class="material-symbols-outlined icon-sm">power_settings_new</span> Power Grid: ON`;
     btn.style.color = "var(--accent-emerald)";
     btn.style.borderColor = "var(--accent-emerald)";
-    log("[Power Grid] AI Model Gateway energised. All 4 protocol nodes powered up.", "success");
+    Object.values(spheres).forEach(s => s.ignite());
+    log("[Power Grid] 3D Particle Cloud igniting. All 4 protocol nodes combusting.", "success");
   } else {
-    state.settings.tier1Model = "";
-    state.settings.tier2Model = "";
     btn.innerHTML = `<span class="material-symbols-outlined icon-sm">power_settings_new</span> Power Grid: Off`;
     btn.style.color = "var(--accent-cyan)";
     btn.style.borderColor = "rgba(0, 206, 209, 0.4)";
-    log("[Power Grid] Models disconnected. Protocol nodes resting in dormant standby.", "info");
+    Object.values(spheres).forEach(s => s.extinguish());
+    log("[Power Grid] Protocols extinguished back to compact resting clouds.", "info");
   }
-
-  updateReactorModelIcons();
-}
-
-function updateReactorModelIcons() {
-  const isTier1Powered = Boolean(state.settings.tier1Model || state.settings.tier1Key);
-  const isTier2Powered = Boolean(state.settings.tier2Model || state.settings.tier2Key);
-
-  // Protocol 1: H.E.L.E.N.
-  const orbHelen = document.querySelector("#protocol-helen .reactor-orb");
-  const coreHelen = document.querySelector("#protocol-helen .reactor-core");
-  if (orbHelen) orbHelen.classList.toggle("powered", isTier1Powered);
-  if (coreHelen) coreHelen.innerHTML = getProtocolHologramSvg("helen", isTier1Powered, "var(--accent-cyan)");
-
-  // Protocol 2: V.I.S.I.O.N.
-  const orbVision = document.querySelector("#protocol-vision .reactor-orb");
-  const coreVision = document.querySelector("#protocol-vision .reactor-core");
-  if (orbVision) orbVision.classList.toggle("powered", isTier1Powered);
-  if (coreVision) coreVision.innerHTML = getProtocolHologramSvg("vision", isTier1Powered, "dodgerblue");
-
-  // Protocol 3: F.O.R.G.E.
-  const orbForge = document.querySelector("#protocol-forge .reactor-orb");
-  const coreForge = document.querySelector("#protocol-forge .reactor-core");
-  if (orbForge) orbForge.classList.toggle("powered", isTier2Powered);
-  if (coreForge) coreForge.innerHTML = getProtocolHologramSvg("forge", isTier2Powered, "goldenrod");
-
-  // Protocol 4: A.E.G.I.S.
-  const orbAegis = document.querySelector("#protocol-aegis .reactor-orb");
-  const coreAegis = document.querySelector("#protocol-aegis .reactor-core");
-  if (orbAegis) orbAegis.classList.toggle("powered", isTier2Powered);
-  if (coreAegis) coreAegis.innerHTML = getProtocolHologramSvg("aegis", isTier2Powered, "mediumseagreen");
 }
 
 function switchTab(tabName: string) {
@@ -172,6 +237,11 @@ function switchTab(tabName: string) {
   });
   const targetPane = document.getElementById(`pane-${tabName}`);
   if (targetPane) targetPane.classList.add("active");
+
+  // Resize 3D canvases to fit new dimensions
+  setTimeout(() => {
+    Object.values(spheres).forEach(s => s.resize());
+  }, 50);
 
   log(`[Navigation] Navigated to ${tabName.toUpperCase()} tab`, "info");
 }
@@ -247,16 +317,12 @@ function handleSaveProject() {
 
 function inferModelName(customName: string, keyOrUrl: string, tier: string): string {
   if (customName) return customName;
-  if (!keyOrUrl) return tier === "tier1" ? "fast-triage" : "frontier-reasoner";
+  if (!keyOrUrl) return tier === "tier1" ? "gemini" : "claude";
 
-  if (keyOrUrl.startsWith("AIzaSy")) return "Google Gemini";
-  if (keyOrUrl.startsWith("sk-ant-")) return "Anthropic Claude";
-  if (keyOrUrl.startsWith("sk-")) return "OpenAI";
-  if (keyOrUrl.includes("deepseek")) return "DeepSeek";
-  if (keyOrUrl.includes("localhost") || keyOrUrl.includes("127.0.0.1") || keyOrUrl.includes(":11434")) {
-    return "Local Ollama Endpoint";
-  }
-  return "Custom Model Endpoint";
+  if (keyOrUrl.startsWith("AIzaSy") || keyOrUrl.toLowerCase().includes("gemini")) return "gemini";
+  if (keyOrUrl.startsWith("sk-ant-") || keyOrUrl.toLowerCase().includes("claude")) return "claude";
+  if (keyOrUrl.startsWith("sk-") || keyOrUrl.toLowerCase().includes("gpt")) return "openai";
+  return "deepseek";
 }
 
 function handleSaveSettings() {
@@ -277,7 +343,11 @@ function handleSaveSettings() {
     tier2Key: t2Key
   };
 
-  updateReactorModelIcons();
+  if (spheres.helen) spheres.helen.setModel(finalT1Model);
+  if (spheres.vision) spheres.vision.setModel(finalT1Model);
+  if (spheres.forge) spheres.forge.setModel(finalT2Model);
+  if (spheres.aegis) spheres.aegis.setModel(finalT2Model);
+
   log(`[Settings] Models updated: Tier-1 (${finalT1Model}) | Tier-2 (${finalT2Model})`, "info");
   closeModal("settings");
 }
@@ -342,25 +412,28 @@ async function runRemediationSimulation() {
 
   log(`[Alert] Incident received on [${state.activeProject.name}]: DivisionByZero crash payload ingested`, "error");
 
-  // Step 1: H.E.L.E.N.
+  // Step 1: H.E.L.E.N. Combusts & Bursts
   await sleep(600);
   helen.className = "protocol-box active";
   badgeHelen.className = "protocol-status-badge badge-active";
   badgeHelen.textContent = "Processing";
   detailHelen.textContent = "Parsing trace & fingerprinting...";
-  log(`[H.E.L.E.N.] Protocol engaged via Tier-1 model (${state.settings.tier1Model || "triage"}). Trace extracted: calculator.js:18`, "info");
+  if (spheres.helen) spheres.helen.ignite();
+  log(`[H.E.L.E.N.] Protocol engaged via Tier-1 model. Trace extracted: calculator.js:18`, "info");
 
   await sleep(1000);
   helen.className = "protocol-box completed";
   badgeHelen.className = "protocol-status-badge badge-completed";
   badgeHelen.textContent = "Completed";
   detailHelen.textContent = "calculator.js:18 fingerprinted";
+  if (spheres.helen) spheres.helen.extinguish();
 
-  // Step 2: V.I.S.I.O.N.
+  // Step 2: V.I.S.I.O.N. Combusts & Bursts
   vision.className = "protocol-box active";
   badgeVision.className = "protocol-status-badge badge-active";
   badgeVision.textContent = "Localizing";
   detailVision.textContent = "Scanning symbol AST graph...";
+  if (spheres.vision) spheres.vision.ignite();
   log(`[V.I.S.I.O.N.] Inspecting codebase AST at ${state.activeProject.path}. Target pinpointed: divide(a, b)`, "info");
 
   await sleep(1100);
@@ -368,28 +441,32 @@ async function runRemediationSimulation() {
   badgeVision.className = "protocol-status-badge badge-completed";
   badgeVision.textContent = "Located";
   detailVision.textContent = "Target localized: divide()";
+  if (spheres.vision) spheres.vision.extinguish();
 
-  // Step 3: F.O.R.G.E.
+  // Step 3: F.O.R.G.E. Combusts & Bursts
   forge.className = "protocol-box active";
   badgeForge.className = "protocol-status-badge badge-active";
   badgeForge.textContent = "Generating";
   detailForge.textContent = "Frontier reasoning patch generation...";
-  log(`[F.O.R.G.E.] Prompting frontier model (${state.settings.tier2Model || "reasoning"}) with context & stack trace...`, "warn");
+  if (spheres.forge) spheres.forge.ignite();
+  log(`[F.O.R.G.E.] Prompting frontier model with context & stack trace...`, "warn");
 
   await sleep(1300);
   forge.className = "protocol-box completed";
   badgeForge.className = "protocol-status-badge badge-completed";
   badgeForge.textContent = "Patched";
   detailForge.textContent = "Minimal diff fabricated (+4, -1)";
+  if (spheres.forge) spheres.forge.extinguish();
   
   renderDiffView();
   log("[F.O.R.G.E.] Patch generated. Diff inspector updated.", "success");
 
-  // Step 4: A.E.G.I.S.
+  // Step 4: A.E.G.I.S. Combusts & Bursts
   aegis.className = "protocol-box active";
   badgeAegis.className = "protocol-status-badge badge-active";
   badgeAegis.textContent = "Verifying";
   detailAegis.textContent = "Executing sandbox test runner...";
+  if (spheres.aegis) spheres.aegis.ignite();
   log(`[A.E.G.I.S.] Booting isolated sandbox in ${state.activeProject.path}: npm test`, "info");
 
   await sleep(900);
@@ -402,6 +479,7 @@ async function runRemediationSimulation() {
   badgeAegis.className = "protocol-status-badge badge-completed";
   badgeAegis.textContent = "Verified";
   detailAegis.textContent = "Branch pushed & PR dispatched";
+  if (spheres.aegis) spheres.aegis.extinguish();
 
   const prNumber = Math.floor(Math.random() * 80) + 10;
   const newPr = {

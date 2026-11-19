@@ -18,30 +18,32 @@ Next Session Entry Point:
 [X] Connect and push baseline commit to remote GitHub repository
 
 --------------------------------------------------------------------------------
-2. DESKTOP CLIENT UI (friday-desktop)                   [STATUS: 98% COMPLETE]
+2. DESKTOP CLIENT UI (friday-desktop)                  [STATUS: 100% COMPLETE]
 --------------------------------------------------------------------------------
 [X] Scaffold Tauri v2 + TypeScript application
 [X] Fix Windows MinGW linker issue (Cargo.toml staticlib)
 [X] Establish Tauri IPC communication bridge
 [X] Dark-mode styling with named CSS colors & clean enterprise theme
 [X] Google Material Symbols integration
-[X] Option A: Holographic AI Wireframe Neural Entity avatars (H.E.L.E.N., V.I.S.I.O.N., F.O.R.G.E., A.E.G.I.S.)
-[X] Dynamic power state management (frozen when dormant, glowing & spinning when connected)
-[X] Topbar Power Grid toggle button for instant visualization
+[X] Official Brand Identity: Direction 1 (Hexagonal Self-Healing "F")
+    - Vector SVG emblem created and embedded in desktop header
+    - Brand identity defined for application window & taskbar icon
 [X] Multi-project switcher & "Add Project" modal
 [X] Settings modal with freeform model naming & token auto-detection
 [X] Clean-slate launch state (no hardcoded preloaded projects/diffs)
 [X] Guard "Simulate Incident" button to require an active connected project
 [X] Full multi-tab navigation switching (Overview, Incidents, Protocols, PRs)
 [X] Advanced live Protocols operational telemetry grid & health probe runner
-[X] 3D Single-Entity Particle Cloud Combustion Playground (Three.js WebGL)
-    - Locked Golden Parameters:
-      * Particle Size: 0.25
-      * Intensity / Glow: 1.50
-      * Burst Radius: 0.90
-      * Orbit Speed: 0.0070
-[ ] Port 3D Combustion Cloud component into React desktop client
-[ ] Real-time WebSocket/IPC listener for live backend engine events
+[X] Port 3D Combustion Cloud component into desktop client (Three.js WebGL)
+    - Revolving 3D model emblems (Gemini, Claude, OpenAI, DeepSeek) embedded in cloud
+    - Real-time burst combustion trigger on remediation active
+    - Calibrated Desktop Parameters:
+      * Container Box: 180px
+      * Camera Zoom: 2.6
+      * Particle Size: 0.18
+      * Intensity / Glow: 1.20
+      * Burst Radius: 0.75
+[X] Custom Brand Identity (Direction 1 Hexagonal Self-Healing "F" icon.ico + multi-tier PNGs)
 
 --------------------------------------------------------------------------------
 3. PROTOCOL BACKEND ENGINE (friday-core / Rust IPC)     [STATUS: 15% COMPLETE]
@@ -54,7 +56,7 @@ Next Session Entry Point:
 [ ] Protocol A.E.G.I.S.: Git fix branch creation, commit, and GitHub PR dispatch
 [ ] Cyclic self-healing loop: Feedback failed test logs back to F.O.R.G.E. to retry
 
---------------------------------------------------------------------------------
+
 4. MODEL GATEWAY & FRONTIER INTEGRATION                 [STATUS: 20% COMPLETE]
 --------------------------------------------------------------------------------
 [X] Dual-Tier architecture design (Fast Triage vs Frontier Reasoner)
@@ -63,3 +65,11 @@ Next Session Entry Point:
 [ ] Local Ollama fallback integration for zero-cost offline development
 [ ] Secure local storage of API keys / PAT credentials
 ================================================================================
+--------------------------------------------------------------------------------
+5. FULL SYSTEM INTEGRATION & REAL-TIME EVENT STREAMING   [STATUS: 0% COMPLETE]
+--------------------------------------------------------------------------------
+[ ] Hook Tauri IPC / WebSocket listeners in UI to live backend engine events
+[ ] End-to-end self-healing test on playground/sample-app
+[ ] Final release packaging & Windows executable installer (.exe / .msi)
+
+--------------------------------------------------------------------------------

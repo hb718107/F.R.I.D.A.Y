@@ -3,7 +3,8 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>F.R.I.D.A.Y. - Particle Cloud Playground & Live Tuning Deck</title>
+  <title>F.R.I.D.A.Y. - Revolving 3D Model Logo Inside Particle Cloud</title>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Orbitron:wght@600;800;900&family=Rajdhani:wght@600;700&display=swap" />
   <style>
     :root {
       --bg: #030509;
@@ -23,7 +24,7 @@
     body {
       background-color: var(--bg);
       color: var(--text);
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      font-family: 'Rajdhani', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
       min-height: 100vh;
       display: flex;
       flex-direction: column;
@@ -40,22 +41,27 @@
     }
 
     .title {
-      font-size: 16px;
-      font-weight: 700;
-      letter-spacing: 1px;
+      font-family: 'Orbitron', -apple-system, sans-serif;
+      font-size: 18px;
+      font-weight: 900;
+      letter-spacing: 3px;
       color: #38bdf8;
       display: flex;
       align-items: center;
-      gap: 10px;
+      gap: 12px;
+      text-shadow: 0 0 12px rgba(56, 189, 248, 0.45);
     }
 
     .badge {
-      font-size: 11px;
-      background: rgba(56, 189, 248, 0.15);
-      border: 1px solid rgba(56, 189, 248, 0.3);
-      padding: 2px 8px;
-      border-radius: 4px;
-      color: #38bdf8;
+      font-family: 'Rajdhani', sans-serif;
+      font-size: 13px;
+      font-weight: 700;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      color: #64748b;
+      background: transparent;
+      border: none;
+      padding: 0;
     }
 
     /* Live Tuning Control Strip */
@@ -65,7 +71,7 @@
       padding: 12px 24px;
       display: flex;
       align-items: center;
-      gap: 28px;
+      gap: 24px;
       flex-wrap: wrap;
     }
 
@@ -94,7 +100,7 @@
 
     input[type="range"] {
       -webkit-appearance: none;
-      width: 130px;
+      width: 110px;
       height: 4px;
       background: #1e293b;
       border-radius: 2px;
@@ -110,10 +116,6 @@
       cursor: pointer;
       box-shadow: 0 0 8px rgba(56, 189, 248, 0.6);
       transition: transform 0.1s;
-    }
-
-    input[type="range"]::-webkit-slider-thumb:hover {
-      transform: scale(1.2);
     }
 
     button {
@@ -187,25 +189,31 @@
     }
 
     .entity-name {
-      font-size: 16px;
+      font-family: 'Orbitron', -apple-system, sans-serif;
+      font-size: 15px;
       font-weight: 800;
-      letter-spacing: 1.5px;
+      letter-spacing: 2px;
     }
 
     .entity-role {
-      font-size: 11px;
+      font-family: 'Rajdhani', sans-serif;
+      font-size: 13px;
+      font-weight: 600;
+      letter-spacing: 0.5px;
       color: var(--muted);
       margin-top: 2px;
     }
 
     .status-chip {
+      font-family: 'Rajdhani', sans-serif;
       display: inline-block;
       margin-top: 8px;
-      font-size: 10px;
+      font-size: 11px;
       padding: 3px 10px;
-      border-radius: 12px;
+      border-radius: 4px;
       font-weight: 700;
-      letter-spacing: 0.5px;
+      letter-spacing: 1px;
+      text-transform: uppercase;
       transition: all 0.3s;
     }
 
@@ -224,7 +232,7 @@
   <header>
     <div class="title">
       <span>F.R.I.D.A.Y.</span>
-      <span class="badge">Single-Entity Particle Cloud Burst</span>
+      <span class="badge">Revolving 3D Model Logo Core</span>
     </div>
     <button id="btn-ignite">🔥 IGNITE PROTOCOLS</button>
   </header>
@@ -238,7 +246,7 @@
     </div>
 
     <div class="control-group">
-      <span class="control-label">Intensity / Glow</span>
+      <span class="control-label">Intensity</span>
       <input type="range" id="slider-intensity" min="0.2" max="2.0" step="0.05" value="1.50">
       <span class="control-value" id="val-intensity">1.50</span>
     </div>
@@ -250,49 +258,55 @@
     </div>
 
     <div class="control-group">
-      <span class="control-label">Orbit Speed</span>
+      <span class="control-label">Cloud Orbit</span>
       <input type="range" id="slider-speed" min="0.001" max="0.015" step="0.0005" value="0.0070">
       <span class="control-value" id="val-speed">0.0070</span>
+    </div>
+
+    <div class="control-group">
+      <span class="control-label">Logo Spin</span>
+      <input type="range" id="slider-logo-spin" min="0.002" max="0.04" step="0.002" value="0.015">
+      <span class="control-value" id="val-logo-spin">0.015</span>
     </div>
   </div>
 
   <main class="grid">
-    <!-- Entity 1: H.E.L.E.N. -->
+    <!-- Entity 1: H.E.L.E.N. (Gemini Core) -->
     <div class="entity-card" id="card-helen">
       <div class="canvas-container" id="container-helen"></div>
       <div class="entity-info">
         <div class="entity-name helen-accent">H.E.L.E.N.</div>
-        <div class="entity-role">Intake & Triage Cloud</div>
+        <div class="entity-role">Tier 1: Google Gemini Flash</div>
         <span class="status-chip status-standby" id="chip-helen">CONDENSED CLOUD (IDLE)</span>
       </div>
     </div>
 
-    <!-- Entity 2: V.I.S.I.O.N. -->
+    <!-- Entity 2: V.I.S.I.O.N. (OpenAI Core) -->
     <div class="entity-card" id="card-vision">
       <div class="canvas-container" id="container-vision"></div>
       <div class="entity-info">
         <div class="entity-name vision-accent">V.I.S.I.O.N.</div>
-        <div class="entity-role">Deep Symbol AST Cloud</div>
+        <div class="entity-role">Tier 1: OpenAI GPT-4o-mini</div>
         <span class="status-chip status-standby" id="chip-vision">CONDENSED CLOUD (IDLE)</span>
       </div>
     </div>
 
-    <!-- Entity 3: F.O.R.G.E. -->
+    <!-- Entity 3: F.O.R.G.E. (Claude Core) -->
     <div class="entity-card" id="card-forge">
       <div class="canvas-container" id="container-forge"></div>
       <div class="entity-info">
         <div class="entity-name forge-accent">F.O.R.G.E.</div>
-        <div class="entity-role">Frontier Synthesis Cloud</div>
+        <div class="entity-role">Tier 2: Anthropic Claude 3.5 Sonnet</div>
         <span class="status-chip status-standby" id="chip-forge">CONDENSED CLOUD (IDLE)</span>
       </div>
     </div>
 
-    <!-- Entity 4: A.E.G.I.S. -->
+    <!-- Entity 4: A.E.G.I.S. (DeepSeek / Ollama Core) -->
     <div class="entity-card" id="card-aegis">
       <div class="canvas-container" id="container-aegis"></div>
       <div class="entity-info">
         <div class="entity-name aegis-accent">A.E.G.I.S.</div>
-        <div class="entity-role">Defense & Sandbox Cloud</div>
+        <div class="entity-role">Tier 2: DeepSeek-Coder / Ollama</div>
         <span class="status-chip status-standby" id="chip-aegis">CONDENSED CLOUD (IDLE)</span>
       </div>
     </div>
@@ -318,21 +332,94 @@
       return new THREE.CanvasTexture(canvas);
     }
 
+    // Dynamic Vector Generator based on Model Key / Identifier
+    function createModelLogoTexture(type, colorHex) {
+      const canvas = document.createElement('canvas');
+      canvas.width = 256;
+      canvas.height = 256;
+      const ctx = canvas.getContext('2d');
+
+      ctx.clearRect(0, 0, 256, 256);
+      ctx.fillStyle = colorHex;
+      ctx.strokeStyle = colorHex;
+      ctx.lineWidth = 14;
+      ctx.lineCap = 'round';
+      ctx.lineJoin = 'round';
+
+      ctx.shadowColor = colorHex;
+      ctx.shadowBlur = 24;
+
+      if (type === 'gemini') {
+        // Gemini 4-Point Star
+        ctx.beginPath();
+        ctx.moveTo(128, 20);
+        ctx.quadraticCurveTo(128, 128, 20, 128);
+        ctx.quadraticCurveTo(128, 128, 128, 236);
+        ctx.quadraticCurveTo(128, 128, 236, 128);
+        ctx.quadraticCurveTo(128, 128, 128, 20);
+        ctx.closePath();
+        ctx.fill();
+      } else if (type === 'openai') {
+        // OpenAI Logo
+        ctx.beginPath();
+        ctx.arc(128, 128, 75, 0, Math.PI * 2);
+        ctx.stroke();
+
+        ctx.beginPath();
+        ctx.arc(128, 128, 26, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.beginPath();
+        ctx.moveTo(128, 55); ctx.lineTo(128, 201);
+        ctx.moveTo(55, 128); ctx.lineTo(201, 128);
+        ctx.stroke();
+      } else if (type === 'claude') {
+        // Claude Geometric Sunburst
+        ctx.beginPath();
+        ctx.moveTo(128, 30); ctx.lineTo(128, 226);
+        ctx.moveTo(30, 128); ctx.lineTo(226, 128);
+        ctx.moveTo(60, 60);  ctx.lineTo(196, 196);
+        ctx.moveTo(196, 60); ctx.lineTo(60, 196);
+        ctx.stroke();
+
+        ctx.beginPath();
+        ctx.arc(128, 128, 28, 0, Math.PI * 2);
+        ctx.fill();
+      } else if (type === 'deepseek') {
+        // DeepSeek Digital Fin
+        ctx.beginPath();
+        ctx.arc(128, 128, 70, 0.2 * Math.PI, 1.8 * Math.PI);
+        ctx.stroke();
+
+        ctx.beginPath();
+        ctx.arc(155, 100, 14, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.beginPath();
+        ctx.moveTo(70, 150);
+        ctx.quadraticCurveTo(130, 80, 185, 150);
+        ctx.stroke();
+      }
+
+      return new THREE.CanvasTexture(canvas);
+    }
+
     const particleTexture = createEntityParticleTexture();
 
-    // Locked Golden Parameters
+    // Locked Parameters + Logo Spin Parameter
     const params = {
       baseSize: 0.25,
       intensity: 1.50,
       burstRadius: 0.90,
-      orbitSpeed: 0.0070
+      orbitSpeed: 0.0070,
+      logoSpinSpeed: 0.015 // Revolving speed of the central logo
     };
 
     const entitiesConfig = [
-      { id: "helen", color: 0x06b6d4, container: "container-helen" },
-      { id: "vision", color: 0x3b82f6, container: "container-vision" },
-      { id: "forge", color: 0xf59e0b, container: "container-forge" },
-      { id: "aegis", color: 0x10b981, container: "container-aegis" }
+      { id: "helen", color: 0x06b6d4, colorHex: "#22d3ee", logoType: "gemini", container: "container-helen" },
+      { id: "vision", color: 0x3b82f6, colorHex: "#60a5fa", logoType: "openai", container: "container-vision" },
+      { id: "forge", color: 0xf59e0b, colorHex: "#fbbf24", logoType: "claude", container: "container-forge" },
+      { id: "aegis", color: 0x10b981, colorHex: "#34d399", logoType: "deepseek", container: "container-aegis" }
     ];
 
     const entities = [];
@@ -355,26 +442,40 @@
       const group = new THREE.Group();
       scene.add(group);
 
+      // --- 1. REVOLVING 3D MODEL LOGO EMBLEM ---
+      const logoTexture = createModelLogoTexture(cfg.logoType, cfg.colorHex);
+      const logoGeo = new THREE.PlaneGeometry(0.85, 0.85);
+      const logoMat = new THREE.MeshBasicMaterial({
+        map: logoTexture,
+        transparent: true,
+        opacity: 0.9,
+        depthWrite: false, // Allows foreground particles to blend over it seamlessly!
+        blending: THREE.AdditiveBlending,
+        side: THREE.DoubleSide // Renders front and back as it revolves
+      });
+      const logoMesh = new THREE.Mesh(logoGeo, logoMat);
+      group.add(logoMesh);
+
+      // --- 2. SINGLE-BODY PARTICLE CLOUD (Enveloping the revolving logo) ---
       const particleCount = 280;
       const geo = new THREE.BufferGeometry();
       const positions = new Float32Array(particleCount * 3);
       
       const idleCoords = [];
-      const unitVectors = []; // Directions for variable burst radius
+      const unitVectors = [];
 
       for (let i = 0; i < particleCount; i++) {
         const theta = Math.random() * Math.PI * 2;
         const phi = Math.acos((Math.random() * 2) - 1);
         
-        // Idle radius: condensed cluster (0.12 - 0.45)
-        const rIdle = 0.12 + Math.cbrt(Math.random()) * 0.42;
+        // Idle radius
+        const rIdle = 0.15 + Math.cbrt(Math.random()) * 0.42;
         const ix = rIdle * Math.sin(phi) * Math.cos(theta);
         const iy = rIdle * Math.sin(phi) * Math.sin(theta);
         const iz = rIdle * Math.cos(phi);
         idleCoords.push({ x: ix, y: iy, z: iz });
 
-        // Normalized direction vector + dispersion variance
-        const dispersion = 0.8 + Math.random() * 0.4;
+        const dispersion = 0.85 + Math.random() * 0.35;
         unitVectors.push({
           x: Math.sin(phi) * Math.cos(theta) * dispersion,
           y: Math.sin(phi) * Math.sin(theta) * dispersion,
@@ -404,6 +505,8 @@
       entities.push({
         id: cfg.id,
         group,
+        logoMesh,
+        logoMat,
         particleCloud,
         geo,
         mat,
@@ -446,14 +549,21 @@
       valSpeed.textContent = params.orbitSpeed.toFixed(4);
     });
 
-    // Animation Loop (NO PULSING - Smooth Pure Orbit & Combustion)
+    const sliderLogoSpin = document.getElementById("slider-logo-spin");
+    const valLogoSpin = document.getElementById("val-logo-spin");
+    sliderLogoSpin.addEventListener("input", (e) => {
+      params.logoSpinSpeed = parseFloat(e.target.value);
+      valLogoSpin.textContent = params.logoSpinSpeed.toFixed(3);
+    });
+
+    // Animation Loop
     function animate() {
       requestAnimationFrame(animate);
 
       const time = Date.now() * 0.001;
 
       entities.forEach((ent) => {
-        // 1. Lerp Expansion (Combustion Burst or Condensation)
+        // 1. Expansion Lerp
         ent.expansionProgress += (ent.targetProgress - ent.expansionProgress) * 0.07;
 
         const posAttr = ent.geo.attributes.position;
@@ -464,27 +574,30 @@
           const idle = ent.idleCoords[i];
           const dir = ent.unitVectors[i];
           
-          // Target exploded position governed by the Radius Slider
           const ax = dir.x * params.burstRadius;
           const ay = dir.y * params.burstRadius;
           const az = dir.z * params.burstRadius;
 
-          // Pure smooth position (NO heartbeat pulse)
           arr[i * 3] = idle.x + (ax - idle.x) * p;
           arr[i * 3 + 1] = idle.y + (ay - idle.y) * p;
           arr[i * 3 + 2] = idle.z + (az - idle.z) * p;
         }
         posAttr.needsUpdate = true;
 
-        // 2. Real-Time Size and Intensity from Sliders
-        const dynamicSize = params.baseSize * (1.0 + p * 0.4);
-        ent.mat.size = dynamicSize;
+        // Dynamic size & opacity
+        ent.mat.size = params.baseSize * (1.0 + p * 0.4);
         ent.mat.opacity = Math.min(1.0, params.intensity * (0.65 + p * 0.35));
 
-        // 3. Smooth Orbit Revolution
+        // 2. Cloud Orbit Revolution
         const speed = isIgnited ? params.orbitSpeed * 2.2 : params.orbitSpeed;
         ent.particleCloud.rotation.y += speed;
         ent.particleCloud.rotation.x = Math.sin(time * 0.5) * (isIgnited ? 0.18 : 0.05);
+
+        // 3. CONTINUOUS LOGO REVOLUTION ON ITS AXIS
+        // When working, it spins faster; when idle, it spins calmly
+        const logoSpeed = isIgnited ? params.logoSpinSpeed * 1.8 : params.logoSpinSpeed;
+        ent.logoMesh.rotation.y += logoSpeed;
+        ent.logoMesh.rotation.x = Math.sin(time * 0.8) * 0.08;
 
         ent.renderer.render(ent.scene, ent.camera);
       });
@@ -501,7 +614,7 @@
         igniteBtn.classList.add("active-btn");
 
         entities.forEach(ent => {
-          ent.targetProgress = 1.0; // Combust & burst out!
+          ent.targetProgress = 1.0;
           const chip = document.getElementById(`chip-${ent.id}`);
           if (chip) {
             chip.textContent = "BURST OUT / IN WORK";
@@ -514,7 +627,7 @@
         igniteBtn.classList.remove("active-btn");
 
         entities.forEach(ent => {
-          ent.targetProgress = 0.0; // Condense back to resting cloud!
+          ent.targetProgress = 0.0;
           const chip = document.getElementById(`chip-${ent.id}`);
           if (chip) {
             chip.textContent = "CONDENSED CLOUD (IDLE)";
