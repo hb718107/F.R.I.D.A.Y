@@ -2,7 +2,7 @@
                     F.R.I.D.A.Y. - PROJECT PROGRESS & ROADMAP TRACKER
 ================================================================================
 Last Updated: 2026-11-18 (Session Concluded & Saved)
-Overall Progress: ~55% Complete
+Overall Progress: ~65% Complete
 
 Next Session Entry Point:
 - Port the locked 3D Particle Cloud Combustion into modular React components
@@ -46,11 +46,11 @@ Next Session Entry Point:
 [X] Custom Brand Identity (Direction 1 Hexagonal Self-Healing "F" icon.ico + multi-tier PNGs)
 
 --------------------------------------------------------------------------------
-3. PROTOCOL BACKEND ENGINE (friday-core / Rust IPC)     [STATUS: 15% COMPLETE]
+3. PROTOCOL BACKEND ENGINE (friday-core / Rust IPC)     [STATUS: 55% COMPLETE]
 --------------------------------------------------------------------------------
 [X] Architectural proposal and 4-protocol lifecycle design
-[ ] Protocol H.E.L.E.N.: Ingest Sentry webhook JSON, extract stack trace & file
-[ ] Protocol V.I.S.I.O.N.: Codebase AST symbol parsing & local file localization
+[X] Protocol H.E.L.E.N.: Proprietary Crash SDK + HTTP ingestion, stack frame parser & SHA-256 deduplication
+[X] Protocol V.I.S.I.O.N.: Scope/import locator + blast-radius gate (AUTO_FIX vs ADVISORY_ONLY + dev override)
 [ ] Protocol F.O.R.G.E.: Model prompt construction & minimal code diff generator
 [ ] Protocol A.E.G.I.S.: Test sandbox runner (child_process npm test/pytest)
 [ ] Protocol A.E.G.I.S.: Git fix branch creation, commit, and GitHub PR dispatch
