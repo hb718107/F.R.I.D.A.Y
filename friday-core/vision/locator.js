@@ -28,7 +28,12 @@ function extractFunctionScope(lines, targetLine) {
   let braceBalance = 0;
   let foundOpen = false;
 
-  for (let i = idx; i >= 0; i--) {
+  if (lines[idx]?.includes("{")) {
+    start = idx;
+    foundOpen = true;
+  }
+
+  for (let i = idx; i >= 0 && !foundOpen; i--) {
     const line = lines[i];
     for (let c = line.length - 1; c >= 0; c--) {
       if (line[c] === "}") braceBalance++;

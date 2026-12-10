@@ -70,7 +70,7 @@ export function startHelenServer(port = 4100, onIncident = null) {
   return server;
 }
 
-if (import.meta.url === `file:///${process.argv[1].replace(/\\/g, "/")}`) {
+if (process.argv[1] && import.meta.url === `file:///${process.argv[1].replace(/\\/g, "/")}`) {
   startHelenServer(4100, (incident) => {
     console.log(`[H.E.L.E.N.] New incident ${incident.id} in ${incident.location.filePath}:${incident.location.line}`);
   });
