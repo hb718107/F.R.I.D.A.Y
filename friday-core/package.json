@@ -4,6 +4,7 @@
   "description": "F.R.I.D.A.Y. Protocol Backend Engine (H.E.L.E.N., V.I.S.I.O.N., F.O.R.G.E., A.E.G.I.S.)",
   "type": "module",
   "scripts": {
-    "helen": "node helen/server.js"
+    "helen": "node helen/server.js",
+    "bridge": "node bridge.js"
   }
 }

@@ -1,0 +1,62 @@
+{
+  "incident": {
+    "id": "inc_mxhlgv4w",
+    "project": "sample-app",
+    "error": {
+      "name": "RangeError",
+      "message": "Cannot divide by zero"
+    },
+    "location": {
+      "filePath": "D:\\Projects\\F.R.I.D.A.Y\\playground\\sample-app\\src\\calculator.js",
+      "line": 14,
+      "functionName": "divide"
+    },
+    "frames": [
+      {
+        "filePath": "D:\\Projects\\F.R.I.D.A.Y\\playground\\sample-app\\src\\calculator.js",
+        "inApp": true
+      }
+    ]
+  },
+  "report": {
+    "stage": "A.E.G.I.S.",
+    "status": "RESOLVED",
+    "attempt": 2,
+    "vision": {
+      "incidentId": "inc_mxhlgv4w",
+      "status": "LOCATED",
+      "mode": "AUTO_FIX",
+      "recommendedMode": "AUTO_FIX",
+      "reason": "Localized single/dual-file scope",
+      "canOverride": true,
+      "context": {
+        "filePath": "D:\\Projects\\F.R.I.D.A.Y\\playground\\sample-app\\src\\calculator.js",
+        "functionName": "divide",
+        "failingLine": 14,
+        "imports": [],
+        "startLine": 14,
+        "endLine": 16,
+        "codeSnippet": "if (b === 0) {\n    throw new Error(\"Division by zero\");\n  }"
+      }
+    },
+    "patch": {
+      "incidentId": "inc_mxhlgv4w",
+      "filePath": "D:\\Projects\\F.R.I.D.A.Y\\playground\\sample-app\\src\\calculator.js",
+      "startLine": 14,
+      "endLine": 16,
+      "fixedCode": "if (b === 0) {\n    throw new RangeError(\"Division by zero\");\n  }",
+      "explanation": "Changed the thrown error from a generic Error to a RangeError to match the expected exception type."
+    },
+    "verification": {
+      "passed": true,
+      "exitCode": 0,
+      "output": "> sample-app@1.0.0 test\n> node --test tests/**/*.test.js\n\n✔ adds two numbers properly (5.621ms)\n✔ subtracts two numbers properly (0.5071ms)\n✔ multiplies two numbers properly (0.3865ms)\n✔ divides two numbers properly (0.4004ms)\n✔ throws error on division by zero (1.3172ms)\n✔ calculates tax correctly (0.5671ms)\nℹ tests 6\nℹ suites 0\nℹ pass 6\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 254.0903"
+    },
+    "pr": {
+      "status": "COMMITTED_LOCAL",
+      "branch": "friday/fix-inc_mxhlgv4w",
+      "prUrl": null,
+      "reason": "No GITHUB_TOKEN provided; committed locally on fix branch"
+    }
+  }
+}

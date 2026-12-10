@@ -510,7 +510,13 @@
             </div>
             <div class="form-group">
               <label>Local Repository Path</label>
-              <input type="text" class="form-control" id="input-project-path" placeholder="e.g. D:\Projects\my-app" />
+              <div style="display: flex; gap: 8px;">
+                <input type="text" class="form-control" id="input-project-path" placeholder="e.g. D:\Projects\my-app" style="flex: 1;" />
+                <button type="button" class="btn btn-ghost" id="btn-browse-project" style="white-space: nowrap;">
+                  <span class="material-symbols-outlined icon-sm">folder_open</span>
+                  Browse
+                </button>
+              </div>
             </div>
             <div class="form-group">
               <label>GitHub Repository URL</label>

@@ -95,6 +95,30 @@ function initDom() {
   // Simulation Trigger
   btnSimulateEl.addEventListener("click", runRemediationSimulation);
 
+  const btnBrowseProject = document.getElementById("btn-browse-project");
+  if (btnBrowseProject) {
+    btnBrowseProject.addEventListener("click", async () => {
+      try {
+        const tauriDialog = (window as any).__TAURI__?.dialog;
+        if (!tauriDialog?.open) {
+          log("[Dialog] Native folder picker unavailable in browser mode.", "warn");
+          return;
+        }
+        const selected = await tauriDialog.open({ directory: true, multiple: false, title: "Select Codebase Folder" });
+        if (typeof selected === "string" && selected) {
+          const pathInput = document.getElementById("input-project-path") as HTMLInputElement;
+          const nameInput = document.getElementById("input-project-name") as HTMLInputElement;
+          if (pathInput) pathInput.value = selected;
+          if (nameInput && !nameInput.value.trim()) {
+            nameInput.value = selected.split(/[\\/]/).filter(Boolean).pop() || "";
+          }
+        }
+      } catch (err) {
+        log(`[Dialog] Folder picker error: ${err}`, "error");
+      }
+    });
+  }
+
   // Health Probe Trigger
   document.getElementById("btn-ping-all-protocols")?.addEventListener("click", runHealthProbe);
 
@@ -319,7 +343,7 @@ function inferModelName(customName: string, keyOrUrl: string, tier: string): str
   if (customName) return customName;
   if (!keyOrUrl) return tier === "tier1" ? "gemini" : "claude";
 
-  if (keyOrUrl.startsWith("AIzaSy") || keyOrUrl.toLowerCase().includes("gemini")) return "gemini";
+  if (keyOrUrl.startsWith("AIzaSy") || keyOrUrl.startsWith("AQ.") || keyOrUrl.toLowerCase().includes("gemini")) return "gemini";
   if (keyOrUrl.startsWith("sk-ant-") || keyOrUrl.toLowerCase().includes("claude")) return "claude";
   if (keyOrUrl.startsWith("sk-") || keyOrUrl.toLowerCase().includes("gpt")) return "openai";
   return "deepseek";
@@ -411,6 +435,89 @@ async function runRemediationSimulation() {
   });
 
   log(`[Alert] Incident received on [${state.activeProject.name}]: DivisionByZero crash payload ingested`, "error");
+
+  const apiKey = state.settings.tier2Key || state.settings.tier1Key;
+  const projectDir = state.activeProject.path;
+  const calcPath = `${projectDir.replace(/[\\/]$/, "")}\\src\\calculator.js`;
+
+  try {
+    const healthRes = await fetch("http://localhost:4200/health");
+    if (!healthRes.ok) throw new Error("Bridge offline");
+
+    helen.className = "protocol-box completed";
+    badgeHelen.className = "protocol-status-badge badge-completed";
+    badgeHelen.textContent = "Completed";
+    detailHelen.textContent = "calculator.js:14 ingested";
+
+    vision.className = "protocol-box active";
+    badgeVision.className = "protocol-status-badge badge-active";
+    badgeVision.textContent = "Scanning";
+    if (spheres.vision) spheres.vision.ignite();
+
+    forge.className = "protocol-box active";
+    badgeForge.className = "protocol-status-badge badge-active";
+    badgeForge.textContent = "Generating";
+    if (spheres.forge) spheres.forge.ignite();
+
+    aegis.className = "protocol-box active";
+    badgeAegis.className = "protocol-status-badge badge-active";
+    badgeAegis.textContent = "Verifying";
+    if (spheres.aegis) spheres.aegis.ignite();
+
+    log(`[Bridge] Dispatching live remediation to friday-core (:4200)...`, "info");
+
+    const res = await fetch("http://localhost:4200/remediate", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        incident: {
+          id: `inc_${Date.now().toString(36)}`,
+          project: state.activeProject.name,
+          error: { name: "RangeError", message: "Cannot divide by zero" },
+          location: { filePath: calcPath, line: 14, functionName: "divide" },
+          frames: [{ filePath: calcPath, inApp: true }]
+        },
+        options: {
+          projectDir,
+          apiKey,
+          githubToken: state.settings.githubPat
+        }
+      })
+    });
+
+    const result = await res.json();
+    [spheres.vision, spheres.forge, spheres.aegis].forEach(s => s && s.extinguish());
+
+    if (result.status === "RESOLVED") {
+      [vision, forge, aegis].forEach(el => el.className = "protocol-box completed");
+      badgeVision.textContent = "Located";
+      badgeForge.textContent = "Patched";
+      badgeAegis.textContent = "Verified";
+      detailForge.textContent = result.patch?.explanation || "Patch applied";
+      detailAegis.textContent = result.pr?.status || "Tests passed";
+      renderDiffView();
+      if (result.pr?.branch) {
+        state.pullRequests.unshift({
+          id: result.pr.prUrl ? "PR-LIVE" : "LOCAL",
+          title: result.patch?.explanation || "Autonomous fix",
+          branch: result.pr.branch,
+          status: result.pr.status,
+          time: "Just now"
+        });
+        renderPullRequests();
+      }
+      log(`[A.E.G.I.S.] Live pipeline RESOLVED (${result.pr?.status || "OK"}).`, "success");
+    } else {
+      log(`[Pipeline] Finished with status: ${result.status} (${result.error || result.vision?.reason || "check logs"})`, "warn");
+    }
+
+    state.isRemediating = false;
+    btnSimulateEl.disabled = false;
+    btnSimulateEl.innerHTML = `<span class="material-symbols-outlined icon-sm">bolt</span> Simulate Incident`;
+    return;
+  } catch {
+    log("[Bridge Offline] Start friday-core (npm run bridge) for live execution. Running UI demo...", "warn");
+  }
 
   // Step 1: H.E.L.E.N. Combusts & Bursts
   await sleep(600);
